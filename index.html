@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_blank">
+<meta charset="utf-8">
+<title>Internship Management System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<script src="config.js"></script>
+<meta name="theme-color" content="#eaf1f5">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10243a;--soft:#4a6075;--river:#14588a;--deep:#0b3557;--mist:#eaf1f5;--pale:#cfe0ea;--line:#c3d3de;--card:#fff;--muga:#e3a72f;--sun:#fdf3dc;--bad:#b3192c;--rose:#fbe6e8;--ok:#0f6b52;--mint:#dff1ea}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}.fno{margin:0 0 10px;font-weight:600;font-size:15px;color:var(--river)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--mist);color:var(--ink);font:400 17px/1.55 'Anek Latin',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,.next h2{font-stretch:118%;letter-spacing:-.012em;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(31px,5.4vw,50px);font-weight:700;margin:0}
+h2{font-size:25px;font-weight:650;margin:0 0 8px}
+h3{font-size:18px;font-weight:600;margin:0;line-height:1.35}
+p{margin:0 0 12px}.soft{color:var(--soft)}a{color:var(--river)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:92px}
+#out{white-space:nowrap;flex:none}.brand{display:flex;align-items:center;gap:14px;font-weight:600;line-height:1.3}.brand img{height:62px;width:auto;flex:none}
+label{display:block;font-weight:550;margin:18px 0 6px}
+input,select,textarea{width:100%;font:inherit;padding:12px 14px;border:1.5px solid #7d93a4;border-radius:10px;background:#fff;color:var(--ink);min-height:50px}
+input:focus,select:focus,textarea:focus{border-color:var(--river)}
+input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--river)}
+.checkline{display:flex;gap:12px;align-items:center;font-weight:400}
+.hint{font-size:15px;color:var(--soft);margin:6px 0 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-weight:600;border:1.5px solid var(--river);background:var(--river);color:#fff;border-radius:10px;padding:11px 20px;min-height:50px;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--deep);border-color:var(--deep)}.btn[disabled]{opacity:.6;cursor:default}
+.btn.line{background:transparent;color:var(--river)}.btn.line:hover{background:#dbe8f0}
+.btn.busy::before{content:"";width:17px;height:17px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+:focus-visible{outline:3px solid var(--muga);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.msg{min-height:0;margin:14px 0 0;font-weight:500}.msg:empty{display:none}.msg.bad{color:var(--bad)}
+.tag{display:inline-block;font-size:15px;font-weight:600;border-radius:6px;padding:1px 9px;background:var(--mint);color:var(--ok);margin:0 8px;white-space:nowrap}
+.tag.wait{background:var(--sun);color:#6c4a00}.tag.no{background:var(--rose);color:var(--bad)}
+ul{list-style:none;margin:0;padding:0}
+#letList .app{padding:16px 0;border-top:1px solid var(--line)}#letList .app .row{margin-top:12px}.like{margin:14px 0;padding:14px 18px;border-radius:10px;background:var(--sun)}.like p{margin:0}.like .row{margin-top:10px}
+.list li{padding:16px 0;border-top:1px solid var(--line)}.list li:first-child{border-top:0;padding-top:4px}
+.list p{white-space:pre-line;overflow-wrap:anywhere}.list time{color:var(--soft)}
+dl{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px 24px}dt{color:var(--soft);font-size:15px}dd{margin:0;font-weight:550;overflow-wrap:anywhere}
+.sheet{background:var(--card);border-radius:18px;padding:28px}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.pair{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+/* river */
+#river,#riverHome{display:block;width:100%;margin:10px 0 4px}
+.bed{fill:none;stroke:var(--pale);stroke-width:16;stroke-linecap:round}.flow{fill:none;stroke:var(--river);stroke-width:16;stroke-linecap:round}
+.stop{fill:#fff;stroke:#8aa5b7;stroke-width:3}.stop.done{fill:#fff;stroke:#fff}.stop.now{fill:var(--muga);stroke:#fff;stroke-width:4}.stop.halt{fill:var(--bad);stroke:#fff;stroke-width:4}
+.lbl{font:500 15px 'Anek Latin',system-ui,sans-serif;fill:var(--soft);text-anchor:middle}.lbl.on{fill:var(--ink);font-weight:650}
+@media(prefers-reduced-motion:no-preference){.flow.go{animation:flow 1.1s cubic-bezier(.3,.7,.2,1) both}@keyframes flow{from{stroke-dashoffset:var(--len)}}}
+/* the one loud thing: what to do now */
+.next{background:var(--deep);color:#fff;border-radius:22px;padding:32px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 32px;align-items:center;margin-top:18px}
+.next h2{font-size:clamp(25px,3.6vw,35px);font-weight:700;margin:0 0 8px}.next p{margin:0;font-size:18px;max-width:60ch;color:#dbe8f1;white-space:pre-line}
+.next .btn{background:var(--muga);border-color:var(--muga);color:#241900;font-size:18px;padding:13px 26px}.next .btn:hover{background:#f0bb4b}
+.next.fix{background:var(--bad)}.next.fix p{color:#fde9eb}.next.fix .btn{background:#fff;border-color:#fff;color:var(--bad)}
+.next.done{background:var(--ok)}.next.done p{color:#e0f3ec}
+.next .say{color:#bcd3e2;margin-bottom:4px;font-weight:500}.next.fix .say{color:#fbd3d8}.next.done .say{color:#c8e9dd}
+/* sections */
+.tabs{display:flex;gap:6px;margin:26px 0 20px;border-bottom:1.5px solid var(--line)}
+.tabs button{font:inherit;font-weight:550;color:var(--soft);background:none;border:0;border-bottom:4px solid transparent;padding:10px 14px 9px;margin-bottom:-1.5px;cursor:pointer;min-height:50px;display:inline-flex;gap:8px;align-items:center}
+.tabs button:hover{color:var(--ink)}.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--river);font-weight:650}
+.tabs svg{display:none}.dot{min-width:22px;height:22px;border-radius:11px;background:var(--bad);color:#fff;font-size:14px;font-weight:600;line-height:22px;text-align:center;padding:0 6px}
+.path{display:grid}#phases details{border-top:1px solid var(--line);margin-top:14px;padding-top:6px}#phases details .path{margin:12px 0 10px}#phases h3.cur{margin:6px 0 18px}
+.path li{position:relative;padding:0 0 22px 44px}.path li:last-child{padding-bottom:0}
+.path li::before{content:"";position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;border:3px solid #8aa5b7;background:#fff}
+.path li:not(:last-child)::after{content:"";position:absolute;left:11px;top:27px;bottom:1px;width:4px;background:var(--pale)}
+.path .done::before{background:var(--river) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.4 3.4L15 7' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3C/svg%3E") center/18px no-repeat;border-color:var(--river)}
+.path .done:not(:last-child)::after{background:var(--river)}.path .now::before{background:var(--muga);border-color:var(--muga)}.path .stop::before{background:var(--bad);border-color:var(--bad)}
+.path p{margin:1px 0 0;color:var(--soft)}
+/* files */
+.drop{position:relative;border:2px dashed #7d93a4;border-radius:12px;background:#f6fafc;padding:16px 18px;display:flex;gap:14px;align-items:center;min-height:76px}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;min-height:0}
+.drop:hover,.drop.over{border-color:var(--river);background:#e6f0f6}.drop:focus-within{outline:3px solid var(--muga);outline-offset:2px}
+.drop.ok{border-style:solid;border-color:var(--ok);background:var(--mint)}.drop.no{border-color:var(--bad);background:var(--rose)}.drop.off{opacity:.5}
+.drop svg{flex:none;width:28px;height:28px}.drop b{display:block;font-weight:600;overflow-wrap:anywhere}.drop span{color:var(--soft);font-size:15px}.drop.no span{color:var(--bad)}
+/* registration */
+.steps{display:flex;gap:6px;margin:0 0 6px}.steps i{flex:1;height:7px;border-radius:4px;background:var(--pale)}.steps i.on{background:var(--river)}
+#code,#rCode{font-size:30px;font-weight:600;letter-spacing:.32em;text-align:center;max-width:270px;font-variant-numeric:tabular-nums}
+.link{font:inherit;background:none;border:0;color:var(--river);text-decoration:underline;padding:8px 0;cursor:pointer}.link[disabled]{color:var(--soft);text-decoration:none;cursor:default}
+#review dl{margin-top:8px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:550;border-radius:12px;padding:14px 22px;max-width:calc(100% - 32px);z-index:9;box-shadow:0 6px 24px #10243a55}
+.skel{height:20px;border-radius:6px;background:var(--pale);margin:10px 0;max-width:340px}
+footer{margin-top:56px;padding:26px 0 40px;border-top:1.5px solid var(--line)}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--river)}details summary::-webkit-details-marker{display:none}details summary::after{content:"+";margin-left:10px;font-size:22px}details[open] summary::after{content:"–"}
+@media(max-width:760px){
+ .wrap{padding:0 16px}.pair{grid-template-columns:minmax(0,1fr);gap:20px}.sheet{padding:22px 18px;border-radius:16px}
+ .next{grid-template-columns:minmax(0,1fr);padding:24px 20px;border-radius:18px}.next .btn{width:100%}
+ #mine{padding-bottom:84px}#mine .next{margin-bottom:20px}#home .stack{display:contents}#home .sheet{order:2}#home .stack:first-child .sheet{order:3}
+ .tabs{position:fixed;left:0;right:0;bottom:0;margin:0;background:#fff;border:0;border-top:1.5px solid var(--line);z-index:5;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ .tabs button{flex:1;flex-direction:column;gap:1px;padding:6px 2px;font-size:14px;border:0;margin:0;justify-content:center;position:relative;min-height:56px}
+ .tabs svg{display:block;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+ .tabs button[aria-selected=true]{color:var(--river)}.dot{position:absolute;top:2px;left:calc(50% + 7px);min-width:18px;height:18px;line-height:18px;font-size:12px;padding:0 5px}
+ #toast{bottom:92px;width:calc(100% - 32px)}
+}
+</style>
+</head>
+<body>
+<div class="wrap top"><div class="brand"><img id="logo" alt="" hidden><span><span id="sys" hidden>Internship Management System<br></span><span id="dept" class="soft"></span></span></div><button class="btn line" id="out" hidden>Sign out</button></div>
+<main class="wrap">
+  <h1 id="title">Internship Management System</h1>
+  <p id="lead" class="soft" style="margin-top:8px;font-size:19px">Eight steps from registration to your certificate.</p>
+
+  <div id="home">
+    <svg id="riverHome" aria-hidden="true"></svg>
+    <div class="pair" style="margin-top:18px">
+      <div class="stack">
+        <section class="next" id="regPanel" style="margin:0"><div><h2 id="regHead">Registration</h2><p id="regText">Loading…</p></div><button id="regBtn" class="btn" hidden>Register now</button></section>
+        <section class="sheet"><h2>Notices</h2><ul class="list" id="notes"><li><div class="skel"></div><div class="skel" style="max-width:220px"></div></li></ul></section>
+      </div>
+      <div class="stack">
+        <section class="sheet">
+          <h2>Sign in</h2>
+          <form id="ask">
+            <p class="soft">Already registered? We email you a 6-digit code. No password needed.</p>
+            <label for="enr">Enrollment number</label>
+            <input id="enr" autocomplete="off" autocapitalize="characters" required>
+            <div class="row"><button class="btn">Email me a code</button></div>
+          </form>
+          <form id="check" hidden>
+            <p class="soft">If this number is registered, a code is on its way. Check your spam folder too.</p>
+            <label class="checkline" style="margin-top:14px"><input type="checkbox" id="remember">Remember this device</label><p class="hint">Next time you will not need a code here. Do not tick this on a lab or shared computer.</p><label for="code">6-digit code</label>
+            <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+            <div class="row"><button class="btn">Sign in</button><button class="btn line" type="button" id="back">Change number</button></div>
+            <button class="link" type="button" id="again"></button>
+          </form>
+          <p class="msg" id="msg" role="status"></p>
+        </section>
+        <section class="sheet" id="datesCard" hidden><h2>Important dates</h2><ul class="list" id="dates"></ul></section>
+        <section class="sheet" id="contactCard" hidden><h2>Contact</h2><ul class="list" id="contact"></ul></section>
+      </div>
+    </div>
+  </div>
+
+  <section id="reg" class="sheet" style="max-width:740px;margin-top:22px" hidden>
+    <p class="fno">F1 Registration Form</p><div class="steps" id="wBar" aria-hidden="true"></div><p class="soft" id="wText" aria-live="polite"></p>
+    <form id="r1">
+      <h2>Confirm your email</h2><p class="soft">You will use this email to sign in later.</p>
+      <div id="rProgBox"><label for="rProg">Programme</label><select id="rProg"></select></div>
+      <div class="two"><div><label for="rEnr">Enrollment number</label><input id="rEnr" autocomplete="off" autocapitalize="characters" required></div>
+      <div><label for="rMail">Email</label><input id="rMail" type="email" autocomplete="email" required></div></div>
+      <div class="row"><button class="btn">Email me a code</button><button class="btn line cancel" type="button">Cancel</button></div>
+    </form>
+    <form id="r2" hidden>
+      <h2>Enter the code</h2><p class="soft">We sent it to <b id="rTo"></b>. Check your spam folder too.</p>
+      <label for="rCode">6-digit code</label><input id="rCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <div class="row"><button class="btn">Continue</button><button class="btn line" type="button" id="rBack">Change email</button></div>
+      <button class="link" type="button" id="rAgain"></button>
+    </form>
+    <form id="r3" hidden novalidate>
+      <div class="w"><h2>About you</h2>
+        <label for="fName">Full name, as it should appear on your certificate</label><input id="fName" autocomplete="name" maxlength="200" required>
+        <div class="two"><div id="fGenBox"><label for="fGen">Gender</label><select id="fGen" required></select></div><div id="fCatBox"><label for="fCat">Category</label><select id="fCat" required></select></div>
+      <div id="fBackBox"><label for="fBack">Are you repeating this internship (backlog)?</label><select id="fBack" required></select></div></div>
+        <div class="two" id="fOwnBox"><div><label for="fCgpa" id="fCgpaLabel">CGPA</label><input id="fCgpa" inputmode="decimal" maxlength="5" pattern="[0-9]{1,2}([.][0-9]{1,2})?" title="For example, 7.85"></div><div><label for="fPhone">Mobile number</label><input id="fPhone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" title="10 digits" autocomplete="tel-national"></div></div>
+        <p class="hint">Gender and category are used only for university reports. Only the coordinator and HoD can see them.</p></div>
+      <div class="w" hidden><h2>Your internship</h2>
+        <label for="fOrg">Institute, organisation or company</label><select id="fOrg" required></select>
+        <button class="btn line" type="button" id="orgNot" style="margin-top:10px">My organisation is not in the list</button>
+        <div id="orgBox" hidden><label for="fOrgNew">Type the full name and place of your organisation</label><input id="fOrgNew" maxlength="200" placeholder="For example: ABC Technologies, Guwahati"></div>
+        <div class="two"><div id="fExtBox"><label for="fExt">External guide</label><input id="fExt" maxlength="200" required><p class="hint">Write N/A if not assigned.</p></div>
+        <div><label for="fDom">Domain</label><input id="fDom" maxlength="200" placeholder="For example, web development" required></div></div>
+        <div class="two" id="fTypeBox"><div><label for="fType">Type of internship</label><select id="fType" required></select></div>
+        <div id="amtBox" hidden><label for="fAmt" id="amtLabel">Amount</label><input id="fAmt" inputmode="numeric" pattern="[0-9]{1,9}" title="Digits only"></div></div>
+        <div class="two" id="fDatesBox"><div><label for="fFrom">Internship starts on</label><input id="fFrom" type="date" required></div><div><label for="fTo">Internship ends on</label><input id="fTo" type="date" required></div></div></div>
+      <div class="w" hidden><h2>Internal guide preferences</h2>
+        <div id="fFileBox"><label for="fFile">Acceptance letter</label><input id="fFile" type="file" data-max="5" accept=".pdf,.jpg,.jpeg,.png" required><h3 style="margin-top:28px">Your choices</h3></div><p class="soft" style="margin:2px 0 0">Choose a different guide each time. You will get one of them if a seat is free.</p>
+        <div id="prefs"></div></div>
+      <div class="w" id="review" hidden><h2>Check and submit</h2><p class="soft">You can register only once. Later changes need the coordinator's approval.</p><dl id="revList"></dl></div>
+      <div class="row"><button class="btn" id="wNext">Continue</button><button class="btn line" type="button" id="wBack">Back</button></div>
+    </form>
+    <p class="msg" id="rMsg" role="status"></p>
+  </section>
+
+  <div id="mine" hidden>
+    <svg id="river" aria-hidden="true"></svg>
+    <section class="next" id="next" aria-live="polite"><div><p class="say" id="nSay"></p><h2 id="nHead"></h2><p id="nText"></p></div><button class="btn" id="nBtn"></button></section>
+    <nav class="tabs" role="tablist" id="tabs" aria-label="Sections"></nav>
+
+    <div id="t-home" role="tabpanel" class="pair">
+      <section class="sheet"><h2 id="phHead"></h2><p class="soft" id="phText" hidden></p><ul class="path" id="path" style="margin-top:20px"></ul><div id="phases"></div></section>
+      <div class="stack">
+        <section class="sheet"><h2>Internal guide</h2><div id="guide"></div></section>
+        <section class="sheet" id="gCard" hidden><h2>Google Calendar</h2><p class="soft">Add your dates to get a reminder on your phone. Add a date again if it changes.</p><ul class="list" id="gList"></ul></section>
+        <section class="sheet"><h2>Latest notice</h2><ul class="list" id="topNote"></ul></section>
+      </div>
+    </div>
+
+    <div id="t-work" role="tabpanel" class="stack" hidden>
+      <p class="soft" id="workNone" hidden>Your submissions open after your internal guide is allotted.</p>
+      <section class="sheet" id="letCard" hidden><h2>Department letter</h2><p id="letText" class="soft"></p><div id="letList"></div>
+        <div class="row"><button class="btn" type="button" id="letBtn"></button></div>
+        <form id="letForm" hidden><p class="fno">F2 Department Letter Form</p><p class="soft" style="margin:0">One form for one organisation. For another organisation, send the form again.</p>
+          <label for="lOrg">Organisation</label><input id="lOrg" list="lOrgs" maxlength="200" autocomplete="off" required><datalist id="lOrgs"></datalist><p class="hint">Choose from the list, or type the full name and place.</p><div id="letLike" class="like" role="alert" hidden></div>
+          <label for="lTo">To (person or post)</label><input id="lTo" maxlength="120" placeholder="For example, The HR Manager" required>
+          <label for="lAddr">Address of the organisation</label><textarea id="lAddr" rows="2" maxlength="200" placeholder="For example, GS Road, Guwahati-781005, Assam" required></textarea>
+          <div class="two" id="lOwn"><div><label for="lCgpa" id="lCgpaLabel">CGPA</label><input id="lCgpa" inputmode="decimal" maxlength="5" pattern="[0-9]{1,2}([.][0-9]{1,2})?" title="For example, 7.85" required></div><div><label for="lPhone">Mobile number</label><input id="lPhone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" title="10 digits" autocomplete="tel-national" required></div></div>
+          <p class="hint">Your name, enrollment number, CGPA, mobile number and email are also printed in the letter.</p>
+          <div class="row"><button class="btn">Send to the office</button><button class="btn line" type="button" id="letNo">Cancel</button></div></form>
+        <form id="accForm" hidden style="margin-top:22px"><p class="fno">F3 Acceptance Form</p><p class="soft" style="margin:0">Fill it in after the organisation accepts you.</p><p id="accBy" style="margin:4px 0 0"></p>
+          <div id="cPickBox"><label for="cPick">Organisation that accepted you</label><select id="cPick"></select><p class="hint" id="cPickAddr"></p></div>
+          <div id="cOwn"><label for="cOrg">Organisation</label><input id="cOrg" list="lOrgs" maxlength="200" autocomplete="off" required>
+          <label for="cAddr">Address of the organisation</label><textarea id="cAddr" rows="2" maxlength="200" required></textarea></div>
+          <div class="two"><div><label for="cDom">Domain</label><input id="cDom" maxlength="200" placeholder="For example, web development" required></div>
+          <div><label for="cType">Type of internship</label><select id="cType" required></select></div>
+          <div id="cExtBox"><label for="cExt">External guide</label><input id="cExt" maxlength="200"><p class="hint">Write N/A if not assigned.</p></div>
+          <div id="cAmtBox" hidden><label for="cAmt" id="cAmtLabel">Amount</label><input id="cAmt" inputmode="numeric" pattern="[0-9]{1,9}" title="Digits only"></div></div>
+          <div class="two"><div><label for="cFrom">Internship starts on</label><input id="cFrom" type="date" required></div><div><label for="cTo">Internship ends on</label><input id="cTo" type="date" required></div></div>
+          <h3 style="margin-top:26px">Internal guide</h3><p class="soft" style="margin:2px 0 0">Choose a different guide each time. You will get one of them if a seat is free.</p><div id="cPrefs"></div>
+          <label for="accFile">Acceptance letter from the organisation</label><input id="accFile" type="file" data-max="5" accept=".pdf,.jpg,.jpeg,.png" required>
+          <div class="row"><button class="btn" id="accBtn"></button></div></form><p class="msg" id="letMsg" role="status"></p></section>
+      <section class="sheet" id="synCard"><h2>Synopsis</h2><p id="synText" class="soft"></p><p id="synRemark" style="white-space:pre-line"></p><dl id="synLast"></dl>
+        <div class="row"><button class="btn" id="synBtn"></button></div>
+        <form id="synForm" hidden><p class="fno">F4 Synopsis Form</p>
+          <p class="hint" id="synFixed"></p>
+          <label for="yTitle">Title of the project</label><textarea id="yTitle" rows="2" maxlength="300" required></textarea>
+          <label for="yDom">Domain of the project</label><input id="yDom" maxlength="200" required>
+          <div class="two"><div><label for="ySyn">Synopsis</label><input id="ySyn" type="file" data-max="10" accept=".pdf,.doc,.docx"><p class="hint"><a id="ySynG">Read the writing guideline</a></p></div>
+          <div><label for="yPre">Presentation</label><input id="yPre" type="file" data-max="10" accept=".pdf,.ppt,.pptx"><p class="hint"><a id="yPreG">Read the presentation guideline</a></p></div></div>
+          <h3 style="margin-top:28px">External guide</h3>
+          <div class="two"><div><label for="yName">Name</label><input id="yName" maxlength="200" required></div><div><label for="yDes">Designation</label><input id="yDes" maxlength="200" required></div>
+          <div><label for="yMob">Mobile number</label><input id="yMob" type="tel" inputmode="numeric" pattern="[0-9]{10}" title="10 digits" maxlength="10" required></div><div><label for="yMail">Email</label><input id="yMail" type="email" maxlength="100" required></div></div>
+          <div class="row"><button class="btn">Submit synopsis</button><button class="btn line" type="button" id="synNo">Cancel</button></div>
+        </form><p class="msg" id="yMsg" role="status"></p></section>
+      <section class="sheet" id="finCard"><h2>Final submission</h2><p id="finText" class="soft"></p><p id="finRemark" style="white-space:pre-line"></p>
+        <div class="row"><button class="btn" id="finBtn"></button></div>
+        <form id="finForm" hidden><p class="fno">F7 Final Submission Form</p>
+          <div id="zTitleBox" hidden><label for="zTitle">Title of the project</label><textarea id="zTitle" rows="2" maxlength="300"></textarea><p class="hint">It is printed on your certificate.</p></div>
+          <div class="two"><div><label for="zRep">Project report</label><input id="zRep" type="file" data-max="20" accept=".pdf,.doc,.docx"></div>
+          <div id="zAiBox"><label for="zAi">Turnitin AI certificate</label><input id="zAi" type="file" data-max="5" accept=".pdf,.jpg,.jpeg,.png"></div></div>
+          <div id="zPctBox" hidden><label for="zPct">Percentage shown on the Turnitin AI certificate</label><input id="zPct" type="number" min="0" max="100" step="any" style="max-width:180px"><p class="hint" id="zPctText"></p></div>
+          <div id="zExtBox"><label for="zExt">Certificate from your organisation</label><input id="zExt" type="file" data-max="5" accept=".pdf,.jpg,.jpeg,.png">
+            <label class="checkline"><input type="checkbox" id="zNone">I have not received it yet. I will upload it later.</label></div>
+          <div class="row"><button class="btn">Send to my guide</button><button class="btn line" type="button" id="finNo">Cancel</button></div>
+        </form><p class="msg" id="zMsg" role="status"></p></section>
+      <section class="sheet" id="extCard"><h2>Certificate from your organisation</h2><p id="extText" class="soft"></p>
+        <form id="extForm"><p class="fno">F7 Final Submission Form, organisation certificate</p><label for="xFile">Certificate file</label><input id="xFile" type="file" data-max="5" accept=".pdf,.jpg,.jpeg,.png" required>
+          <div class="row"><button class="btn line" id="extBtn">Upload certificate</button></div></form><p class="msg" id="xMsg" role="status"></p></section>
+      <section class="sheet" id="certCard" hidden><h2>Your internship certificate</h2><p class="soft" id="certText"></p><button class="btn" id="certBtn">Download certificate</button><p class="msg" id="dlMsg" role="status"></p></section>
+    </div>
+
+    <div id="t-exam" role="tabpanel" class="stack" hidden>
+      <p class="soft" id="examNone" hidden>Your mid-term date will appear here after the lab plan is published.</p>
+      <section class="sheet" id="labCard" hidden><h2>Mid-term</h2><dl id="lab"></dl><div class="row" id="calRow"><button class="btn line" id="calBtn" type="button">Add to my calendar</button></div></section>
+      <section class="sheet" id="absCard" hidden><h2>Cannot attend the mid-term?</h2><p id="absText" class="soft"></p>
+        <form id="absForm"><p class="fno">F6 Absence Form</p><label for="aWhy">Reason</label><textarea id="aWhy" rows="3" maxlength="1000" required></textarea>
+          <label for="aFile">Supporting document</label><input id="aFile" type="file" data-max="10" accept=".pdf,.jpg,.jpeg,.png" required><p class="hint">For example, a medical certificate.</p>
+          <div class="row"><button class="btn line">Send to the HoD</button></div></form><p class="msg" id="aMsg" role="status"></p></section>
+      <section class="sheet" id="endCard" hidden><h2>End term</h2><dl id="endList"></dl></section>
+    </div>
+
+    <div id="t-me" role="tabpanel" class="stack" hidden>
+      <section class="sheet" id="infoCard" hidden><h2>Complete your details</h2><p class="soft">The university needs these for its reports. Only the coordinator and HoD can see them.</p><form id="infoForm"><div class="two"><div id="iGenBox"><label for="iGen">Gender</label><select id="iGen" required></select></div><div id="iCatBox"><label for="iCat">Category</label><select id="iCat" required></select></div>
+      <div id="iBackBox"><label for="iBack">Are you repeating this internship (backlog)?</label><select id="iBack" required></select></div></div>
+<div class="row"><button class="btn">Save details</button></div></form></section>
+      <p class="msg" id="iMsg" role="status" style="margin:0"></p>
+      <section class="sheet"><h2>Your details</h2><dl id="details"></dl><div class="row"><button class="btn line" id="editBtn">Request a change</button></div>
+        <form id="editForm" hidden><p class="fno">F9 Change Request Form</p>
+          <label for="eField">What should change?</label><select id="eField" required></select>
+          <p class="hint" id="eNow"></p>
+          <label for="eText">New value</label><input id="eText" maxlength="200"><select id="ePick" aria-label="New value" hidden></select>
+          <div id="eLetterBox" hidden><label for="eLetter">Acceptance letter from the new organisation</label><input id="eLetter" type="file" data-max="5" accept=".pdf,.jpg,.jpeg,.png"></div>
+          <label for="eWhy">Reason</label><textarea id="eWhy" rows="3" maxlength="500" required></textarea>
+          <div class="row"><button class="btn">Send request</button><button class="btn line" type="button" id="editNo">Cancel</button></div>
+        </form><p class="msg" id="eMsg" role="status"></p></section>
+      <section class="sheet" id="reqCard" hidden><h2>Your edit requests</h2><ul class="list" id="reqs"></ul></section>
+      <p style="margin:0"><button class="link" type="button" id="outAll">Sign out on all my devices</button></p>
+    </div>
+
+    <div id="t-news" role="tabpanel" hidden><section class="sheet"><h2>Notices</h2><ul class="list" id="myNotes"></ul></section></div>
+  </div>
+</main>
+<footer><div class="wrap">
+  <details><summary>Check a certificate</summary><form id="certForm" style="max-width:460px"><label for="certNo">Certificate number</label><input id="certNo" autocomplete="off" placeholder="CU/CSIT/2028001" required><label for="certName">Name on the certificate</label><input id="certName" autocomplete="off" required>
+    <div class="row"><button class="btn line">Check</button></div></form><p class="msg" id="certMsg" role="status"></p></details>
+  <p style="margin:14px 0 0"><a id="staffLink" hidden>Teacher sign-in</a></p>
+</div></footer>
+<div id="toast" role="status" hidden></div>
+<script>
+const $ = id => document.getElementById(id);
+let token = '';
+try { token = sessionStorage.getItem('t') || ''; } catch (e) {}
+const keep = t => { token = t; try { sessionStorage.setItem('t', t); } catch (e) {} };
+/** From an own web address the request goes without any Google account. On the Google page google.script.run is used. */
+const ownLink = String(window.GOOGLE_LINK || '').trim().replace(/[?#].*$/, '').replace(/\/macros\/u\/\d+\//, '/macros/');
+const ask = (name, ...args) => new Promise((ok, bad) =>
+  ownLink && !/^https:.*\/exec$/.test(ownLink) ? bad(new Error('The website is not ready: the link in config.js is missing.')) : ownLink ? fetch(ownLink, { method: 'POST', credentials: 'omit', body: JSON.stringify({ f: name, a: args }) }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(x => 'e' in x ? bad(new Error(x.e)) : ok(x.r)).catch(() => bad(new Error('No answer from the server. Check your internet connection and try again.'))) :
+  google.script.run.withSuccessHandler(ok).withFailureHandler(bad)[name](...args));
+let device = ''; // the key of a remembered device
+try { device = localStorage.getItem('device') || ''; } catch (e) {}
+const keepDevice = k => { device = k; try { if (k) localStorage.setItem('device', k); else localStorage.removeItem('device'); } catch (e) {} };
+/** A remembered device continues by itself when the session has expired. */
+async function call(name, ...args) {
+  try { return await ask(name, ...args); } catch (e) {
+    if (!device || !token || args[0] !== token || !/session has expired/i.test(String(e && e.message))) throw e;
+    const r = await ask('portalRemembered', device);
+    if (!r.ok) { keepDevice(''); throw e; }
+    keep(r.token); args[0] = r.token; return ask(name, ...args);
+  }
+}
+/** For example "Chrome on Android", so a person can recognise the device. */
+const deviceName = () => { const u = navigator.userAgent, f = l => (l.find(x => x[0].test(u)) || [0, ''])[1];
+  return [f([[/Edg/, 'Edge'], [/OPR|Opera/, 'Opera'], [/SamsungBrowser/, 'Samsung Internet'], [/Firefox|FxiOS/, 'Firefox'], [/Chrome|CriOS/, 'Chrome'], [/Safari/, 'Safari']]) || 'Browser', f([[/Android/, 'Android'], [/iPhone|iPad/, 'iPhone or iPad'], [/Windows/, 'Windows'], [/Mac/, 'Mac'], [/Linux|CrOS/, 'Linux']])].filter(Boolean).join(' on '); };
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const put = (id, text, bad) => { $(id).textContent = text; $(id).className = 'msg' + (bad ? ' bad' : ''); };
+const say = (text, bad) => ['msg', 'rMsg', 'eMsg'].forEach(i => put(i, text, bad));
+const errText = e => String(e && e.message || '').replace(/^(\w*Error|Exception): /, '') || 'Something went wrong. Please try again.';
+function download(f) {
+  const a = el('a'), bytes = Uint8Array.from(atob(f.data), c => c.charCodeAt(0)), url = URL.createObjectURL(new Blob([bytes], { type: f.type }));
+  a.href = url; a.download = f.name; a.target = '_self'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+function showNotices(id, all, limit) {
+  const list = $(id);
+  if (!all.length) return list.replaceChildren(el('li', 'No notices right now.', 'soft'));
+  list.replaceChildren(...all.slice(0, limit || 5).map(n => {
+    const li = el('li'), h = el('h3', n.title); if (n.pinned) h.append(el('span', 'Important', 'tag wait')); if (n.programme && id === 'notes') h.append(el('span', n.programme, 'tag')); li.append(h);
+    if (n.date) li.append(el('time', n.date));
+    if (n.text) { const p = el('p', n.text); p.style.margin = '4px 0 0'; li.append(p); }
+    if (n.link) { const a = el('a', 'Open link'); a.href = n.link; a.rel = 'noopener'; li.append(a); }
+    if (n.id && token) { const b = el('button', 'Download notice (PDF)', 'btn line'), w = el('div', '', 'row'); b.type = 'button'; b.onclick = async () => { b.disabled = true; try { download(await call('portalNoticeFile', token, n.id)); } catch (e) { toast(errText(e)); } b.disabled = false; }; w.style.marginTop = '10px'; w.append(b); li.append(w); }
+    return li;
+  }));
+  if (!limit && all.length > 5) { const li = el('li'), b = el('button', 'Show all ' + all.length + ' notices', 'btn line'); b.onclick = () => showNotices(id, all, 999); li.append(b); list.append(li); }
+}
+
+function fillList(card, list, items) {
+  $(card).hidden = !items.length;
+  $(list).replaceChildren(...items.map(i => {
+    const li = el('li'); li.append(el('h3', i.title));
+    if (i.date) li.append(el('time', i.date));
+    if (i.text) { const p = el('p', i.text); p.style.margin = '2px 0 0'; li.append(p); }
+    return li;
+  }));
+}
+
+let home = null;
+/** Home page for one programme, or for several: then each one is listed with its own dates. */
+function showHome(h) {
+  const p = h.programmes, one = p.length === 1, open = p.filter(x => x.registration), all = {}; p.forEach(x => Object.keys(x.steps).forEach(k => { if (x.steps[k]) all[k] = true; }));
+  STOPS = homeStops(one ? p[0].steps : all); $('title').textContent = 'Internship Management System'; $('sys').hidden = true; $('lead').textContent = one ? p[0].code + ' internship ' + h.year + '. Phase 1: ' + p[0].phase.replace(/^R/, 'r') + '.' : 'Internship ' + h.year + (p.length ? ' for ' + p.map(x => x.code).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' students' : '') + '.';
+  if (p.length > 1) $('lead').textContent += ' Your phase appears after you sign in.';
+  drawRiver('riverHome', STOPS.map(() => ''));
+  const until = x => x.closes ? 'until ' + x.closes : 'now', ready = (open.length && open.every(x => x.steps['Department letter']) ? 'Keep your CGPA and mobile number ready. ' : open.length > 1 ? 'Some programmes need your acceptance letter now. ' : 'Keep your acceptance letter ready. ') + (open.length && open.every(x => x.steps['Department letter']) ? 'It takes about two minutes.' : 'It takes about five minutes.');
+  $('regHead').textContent = open.length ? 'Registration is open' : 'Registration is closed';
+  $('regText').textContent = one ? (open.length ? (p[0].closes ? 'Until ' + p[0].closes + '. ' : '') + ready : p[0].opens ? 'Registration opens on ' + p[0].opens + '.' : 'Notices about the next registration will appear below.')
+    : p.map(x => x.code + ': ' + (x.registration ? 'open ' + until(x) : x.opens ? 'opens on ' + x.opens : 'closed')).join('\n') + (open.length ? '\n' + ready : ''); $('regText').style.whiteSpace = 'pre-line';
+  $('regBtn').hidden = !open.length;
+  $('rProg').replaceChildren(...(open.length > 1 ? [['', 'Choose…']] : []).concat(open.map(x => [x.code, x.degree])).map(o => { const e = el('option', o[1]); e.value = o[0]; return e; })); $('rProgBox').hidden = open.length < 2; $('rProg').required = open.length > 1; $('rProg').onchange();
+  $('enr').placeholder = one ? p[0].example : '';
+}
+let shortForm = true; // with the department letter, only the student's own details are asked at registration
+$('rProg').onchange = () => { const x = home && home.programmes.find(q => q.code === $('rProg').value); $('rEnr').placeholder = x ? x.example : ''; const later = !!(x && x.steps['Department letter']); $('fFileBox').hidden = $('fExtBox').hidden = $('fTypeBox').hidden = $('fDatesBox').hidden = later; $('fFile').required = $('fExt').required = $('fType').required = $('fFrom').required = $('fTo').required = !later; $('fOwnBox').hidden = !later; ['fCgpa', 'fPhone'].forEach(i => $(i).required = later); shortForm = later; $('fCgpaLabel').textContent = 'CGPA up to ' + (x ? x.cgpaSem : '') + ' semester'; };
+
+async function loadHome() {
+  drawRiver('riverHome', STOPS.map(() => ''));
+  try {
+    const h = home = await call('portalHome');
+    $('dept').textContent = h.department; if (h.logo) { const g = $('logo'); g.onload = () => g.hidden = false; g.onerror = () => g.hidden = true; g.src = h.logo; }
+    showHome(h);
+    fillList('datesCard', 'dates', h.dates); showNotices('notes', h.notices); if (h.staffUrl) { $('staffLink').href = h.staffUrl; $('staffLink').hidden = false; } fillList('contactCard', 'contact', h.contact);
+  } catch (e) { $('regText').textContent = /config\.js/.test(errText(e)) ? errText(e) : 'This could not be loaded. Refresh the page to try again.'; }
+}
+
+/** The stops of phase 1, for the home page. */
+const homeStops = t => ['Registered'].concat(t['Department letter'] ? 'Letter' : [], 'Committee');
+var STOPS = ['Registered', 'Letter', 'Committee'];
+const finalWords = t => 'project report' + (t['Turnitin certificate'] ? ' and Turnitin AI certificate' : '');
+function step(title, text, state, link) {
+  const li = el('li', '', state); li.append(el('h3', title), el('p', text));
+  if (link) { const r = el('div', '', 'row'), a = el('a', 'Open form', 'btn'); a.href = link; r.append(a); li.append(r); }
+  return li;
+}
+
+function showStudent(s) {
+  current = s;
+  document.body.dataset.in = 1; $('home').hidden = $('reg').hidden = true; $('mine').hidden = false; $('out').hidden = false;
+  $('title').textContent = s.name; $('sys').hidden = false; $('lead').textContent = s.enrollment + (s.company ? ', ' + s.company : '');
+  const ok = s.decision === 'Approved', no = s.decision === 'Rejected', g = s.guide, y = s.synopsis, z = s.final, ab = s.absence, st = s.steps, cur = phaseNow(s), seen = n => s.past || s.phases.some(p => p.n === n && (p.done || (p === cur && p.on)));
+  const all = [
+    [1, 'Registered', step('Registered', 'Received on ' + s.registered, 'done')],
+    st['Department letter'] && [1, 'Letter', letterStep(s, ok)],
+    [1, 'Committee', step('Committee review', s.decision === 'Withdrawn' ? 'You left the internship on ' + s.left.on + '.' : ok ? 'Your internship is approved.' : no ? 'Not approved.' + (s.decisionRemark ? ' Reason: ' + s.decisionRemark : '') + ' For another organisation, ' + (s.letter ? 'apply for a new letter.' : 'use "Request a change".') : s.letter && !s.letter.done ? 'After your acceptance letter is uploaded.' : g ? 'Completed.' : 'The committee is checking your request.', s.decision === 'Withdrawn' ? 'stop' : ok || (g && !no && !(s.letter && !s.letter.done)) ? 'done' : no ? 'stop' : s.letter && !s.letter.done ? '' : 'now')],
+    [2, 'Guide', step('Internal guide', g ? 'Your guide is ' + g.name + '.' : 'You will see your guide here after allotment.', g ? 'done' : ok ? 'now' : '')],
+    st.Synopsis && [3, 'Synopsis', step('Synopsis submission', y.last ? SYN[y.last.status] : y.block || 'Please submit it' + (y.closes ? ' by ' + y.closes : '') + '.', !y.last ? (!y.block ? 'now' : '') : y.last.status === 'Approved' ? 'done' : y.last.status === 'Returned' ? 'stop' : 'now')],
+    st['Mid-term'] && [3, 'Mid-term', step('Mid-term', ab.attendance === 'Present' ? 'You were present.' : ab.last && ab.last.status === 'Approved' ? 'Absence approved by the HoD. You will get a new date.' : ab.last && ab.last.status === 'Rescheduled' && !ab.attendance && s.lab ? 'New date: ' + s.lab.date + ', ' + s.lab.time + ', ' + s.lab.lab + '.' : ab.last && ab.last.status === 'Pending' ? 'Waiting for the HoD to decide your absence.' : ab.attendance === 'Absent' ? 'You were marked absent. ' + (ab.all ? 'You will get a new date.' : 'Send your reason to the HoD.') : s.lab ? s.lab.date + ', ' + s.lab.time + ', ' + s.lab.lab : y.needed && !(y.last && y.last.status === 'Approved') ? 'Your synopsis must be approved first.' : 'Not scheduled yet.', ab.attendance === 'Present' ? 'done' : ab.attendance === 'Absent' && !(ab.last && /Pending|Approved/.test(ab.last.status)) ? 'stop' : s.lab || ab.last ? 'now' : '')],
+    st['Final submission'] && [4, 'Final work', step('Final submission', !z.last ? z.block || 'Upload your ' + finalWords(st) + (z.closes ? ' by ' + z.closes : ' before the exam') + '.' : z.last.status === 'Approved' ? 'Approved by your internal guide.' : z.last.status === 'Returned' ? 'Returned by your internal guide. Please correct it.' : 'Waiting for your internal guide to approve.', !z.last ? (z.block ? '' : 'now') : z.last.status === 'Approved' ? 'done' : z.last.status === 'Returned' ? 'stop' : 'now')],
+    [4, 'Certificate', step('Certificate', s.certificate ? 'Signed and ready to download.' : s.certificateMade ? 'Made. Waiting for signatures.' : st['Final submission'] ? 'Needs your guide\'s approval' + (st['External certificate'] ? ' and the certificate from your organisation.' : '.') : 'After every step above is finished.', s.certificate ? 'done' : s.certificateMade ? 'now' : '')],
+    st['End term'] && [5, 'Exam', step('End-term exam', ab.endAttendance === 'Present' ? 'You were present.' : ab.endAttendance === 'Absent' ? s.left ? 'You left the internship, so you are marked absent.' : 'You were marked absent.' : s.past ? 'No attendance is saved.' : 'You are ready for the exam' + (s.endDate ? ' on ' + s.endDate : '') + '. Hard bind your project report with the certificate before it.', ab.endAttendance === 'Present' ? 'done' : ab.endAttendance ? 'stop' : '')]].filter(Boolean);
+  drawPhase(s, cur, all);
+  const box = $('guide'); box.replaceChildren();
+  if (g) {
+    box.append(el('h3', g.name));
+    if (g.email) { const a = el('a', g.email); a.href = 'mailto:' + g.email; box.append(a); }
+  } else box.append(el('p', 'Not allotted yet.', 'soft'));
+  $('details').replaceChildren(...[['Programme', s.programme.degree], ['Organisation', s.company], ['CGPA', s.cgpa], ['Mobile number', s.mobile], ['Domain', s.domain], ['External guide', s.externalGuide], ['Internship type', s.type], ['Internship period', s.period.from ? s.period.from + ' to ' + s.period.to : '']]
+    .filter(d => d[1]).map(d => { const w = el('div'); w.append(el('dt', d[0]), el('dd', d[1])); return w; }));
+  $('gCard').hidden = !(s.calendar || []).length;
+  $('gList').replaceChildren(...(s.calendar || []).map(c => { const li = el('li'), a = el('a', 'Add to Google Calendar', 'btn line'), w = el('div', '', 'row'); a.href = c.link; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'Add to Google Calendar: ' + c.title); w.append(a); w.style.marginTop = '10px'; li.append(el('h3', c.title.charAt(0).toUpperCase() + c.title.slice(1)), el('time', c.when), w); return li; }));
+  drawLetter(s); drawSynopsis(s, y); drawFinal(z); if (!seen(3)) $('synCard').hidden = true; if (!seen(4)) $('finCard').hidden = true;
+  $('extCard').hidden = !s.external.allowed || !(seen(4) || s.external.on); $('extForm').hidden = s.external.check === 'Accepted'; $('extBtn').textContent = s.external.on ? 'Replace certificate' : 'Upload certificate';
+  $('extText').textContent = s.external.on ? (s.external.check === 'Accepted' ? 'Accepted. Received on ' + s.external.on + '.' : s.external.check === 'Returned' ? 'Not accepted. Please upload it again. Remark: ' + s.external.remark : 'Received on ' + s.external.on + '. Your guide will check it.') : 'Upload it when you receive it, even after your guide has approved your work. Your department certificate needs it.';
+  $('infoCard').hidden = !s.missing; if (s.missing) { infoSetup('i', s.missing.info); [['iGen', 'gender'], ['iCat', 'category'], ['iBack', 'backlog']].forEach(([id, k]) => { $(id + 'Box').hidden = !s.missing[k]; $(id).required = s.missing[k]; }); }
+  if (s.past) $('lead').textContent = s.enrollment + ', internship ' + s.past;
+  $('absCard').hidden = !ab.can && !ab.last; $('absForm').hidden = !ab.can;
+  $('absText').textContent = ab.last ? 'Request sent on ' + ab.last.on + ': ' + ab.last.status.toLowerCase() + '.' + (ab.last.remark ? ' Remark from the HoD: ' + ab.last.remark : '') + (ab.can ? ' You can send a new request.' : '') : 'Send your reason and a document. Only the HoD can approve it.';
+  const excused = ab.last && ab.last.status === 'Approved';
+  $('labCard').hidden = !s.lab && !ab.attendance;
+  $('lab').replaceChildren(...[['Attendance', '']].concat(ab.marks ? [['Marks', ab.marks]] : []).concat(s.lab ? [['Event', s.lab.event], ['Date and time', s.lab.date + ', ' + s.lab.time], ['Lab and seat', s.lab.lab + ', seat ' + s.lab.seat]] : [])
+    .map(d => { const w = el('div'), v = el('dd', d[1]); if (d[0] === 'Attendance') { const t = el('span', ab.attendance || 'Not marked yet', 'tag' + (ab.attendance === 'Present' ? '' : ab.attendance ? ' no' : ' wait')); t.style.marginLeft = 0; v.append(t); if (excused) v.append(el('span', 'New date coming', 'tag wait')); }
+      w.append(el('dt', d[0]), v); return w; }));
+  $('endCard').hidden = !ab.endAttendance; $('endList').replaceChildren(...[['Attendance', ab.endAttendance], ['Marks', ab.endMarks]].filter(d => d[1]).map(d => { const w = el('div'); w.append(el('dt', d[0]), el('dd', d[1])); return w; }));
+  $('examNone').textContent = st['Mid-term'] ? 'Your mid-term date will appear here after the lab plan is published.' : 'Nothing to show yet.'; TABS = tabsFor((st['Mid-term'] && seen(3)) || (st['End term'] && seen(5)));
+  $('certCard').hidden = !s.certificate; $('certText').textContent = 'Certificate no. ' + s.certificate;
+  showNotices('myNotes', s.notices); showNotices('topNote', s.notices.slice(0, 1));
+  $('reqCard').hidden = !s.requests.length;
+  $('reqs').replaceChildren(...s.requests.map(q => { const li = el('li'), h = el('h3', q.field);
+    h.append(el('span', q.status, 'tag' + (q.status === 'Pending' ? ' wait' : q.status === 'Rejected' ? ' no' : '')));
+    li.append(h, el('time', q.on), Object.assign(el('p', 'From: ' + (q.from || 'blank') + '\nTo: ' + q.to + (q.remark ? '\nRemark: ' + q.remark : '')), { style: 'margin:4px 0 0' })); return li; }));
+  fields = s.fields; options($('eField'), fields.map(f => f.field)); $('editForm').hidden = true; $('editBtn').hidden = !fields.length;
+  $('workNone').hidden = !($('letCard').hidden && $('synCard').hidden && $('finCard').hidden && $('extCard').hidden); $('examNone').hidden = !($('labCard').hidden && $('absCard').hidden);
+  $('calRow').hidden = !s.lab || !!ab.attendance;
+  drawNext(nextFor(s)); drawTabs();
+}
+
+/** Finished phases, and the one the student is in. Later phases are not shown. */
+const phaseNow = s => s.past || s.left ? null : s.phases.find(p => !p.done) || null;
+function drawPhase(s, cur, all) {
+  const of = n => all.filter(x => x[0] === n), list = (n, id) => { const u = el('ul', '', 'path'); u.append(...of(n).map(x => x[2])); return u; };
+  const main = cur || s.phases.filter(p => p.done).pop() || s.phases[0], old = s.past || s.left ? s.phases.filter(p => p !== main && (p.done || s.past)) : s.phases.filter(p => p.done && p !== main), off = cur && !cur.on;
+  $('phHead').textContent = 'Phase ' + main.n + ': ' + main.name; $('phText').hidden = !off; $('phText').textContent = off ? 'This phase has not started yet. The department starts it with a notice.' : ''; $('path').hidden = !!off;
+  const items = of(main.n); $('path').replaceChildren(...items.map(x => x[2]));
+  $('phases').replaceChildren(...old.reverse().map(p => { const d = el('details'), t = el('summary', 'Phase ' + p.n + ': ' + p.name); t.append(el('span', p.done ? 'Done' : 'Not finished', 'tag' + (p.done ? '' : ' wait'))); d.append(t, list(p.n)); return d; }));
+  const stops = items.map(x => x[1]), states = items.map(x => x[2].className); if (stops.length < 2) { stops.unshift({ 2: 'Approved', 5: 'Exam-ready' }[main.n] || 'Start'); states.unshift(off ? '' : 'done'); }
+  STOPS = stops; $('river').toggleAttribute('hidden', !!off); if (!off) drawRiver('river', states);
+}
+/** The one thing to do now. "fix" = something came back, "you" = your turn, "wait" = somebody else's turn. */
+function nextFor(s) {
+  const y = s.synopsis, z = s.final, ab = s.absence, x = s.external, st = s.steps, open = (tab, id) => () => { go(tab); const b = $(id); if (b.tagName === 'BUTTON' && !b.hidden) b.click(); (b.closest('.sheet') || b).scrollIntoView({ block: 'start' }); };
+  const you = (h, t, b, f) => ({ tone: 'you', say: 'Your turn', h, t, b, f }), fix = (h, t, b, f) => ({ tone: 'fix', say: 'Please correct this', h, t, b, f }), wait = (h, t) => ({ tone: 'wait', say: 'Nothing to do right now', h, t });
+  if (s.left && !s.certificate) return { tone: 'wait', say: 'Internship ended', h: 'You have left the internship', t: 'Since ' + s.left.on + '. Reason: ' + s.left.reason + '\nYou can register again next year as a repeat student. If this is a mistake, contact the coordinator.' };
+  if (s.past) return s.certificate ? { tone: 'done', say: 'Internship ' + s.past, h: 'Your certificate is ready', t: 'You can download it at any time.', b: 'Download certificate', f: open('work', 'certBtn') } : x.on || !st['External certificate'] ? wait('Your ' + s.past + ' internship', 'This is an earlier year. You can still see your record.') : you('Upload your external certificate', 'Your ' + s.past + ' record is still open for this.', 'Upload certificate', open('work', 'xFile'));
+  const L = s.letter, A = L ? L.apps : [], due = L && L.by.text ? (L.by.late ? ' The last date was ' + L.by.text + '. Please hurry and contact the coordinator.' : ' Last date for the acceptance letter: ' + L.by.text + '.') : '', F = A.find(a => a.status === 'Returned'), G = A.filter(a => a.status === 'Ready');
+  if (s.decision === 'Rejected' && L) return fix('Your internship was not approved', (s.decisionRemark ? 'Reason: ' + s.decisionRemark + '\n' : '') + 'You can apply to another organisation.', 'Open department letter', open('work', 'letCard'));
+  if (s.decision === 'Rejected') return fix('Your internship was not approved', (s.decisionRemark ? 'Reason: ' + s.decisionRemark + '\n' : '') + 'If you have another organisation, send it with the new acceptance letter.', 'Change organisation', () => { open('me', 'editBtn')(); $('eField').value = 'Organisation'; $('eField').onchange(); });
+  if (L && !L.done && F) return fix('Correct your application to ' + F.organisation, F.remark || 'It was returned to you.', 'Correct application', () => { open('work', 'letCard')(); letterForm(F); });
+  if (y.last && y.last.status === 'Returned') return fix('Correct your synopsis', y.last.remark || 'It was returned to you.', 'Correct synopsis', open('work', 'synBtn'));
+  if (z.last && z.last.status === 'Returned') return fix('Correct your final submission', z.last.remark || 'Your guide returned it.', 'Upload again', open('work', 'finBtn'));
+  if (x.check === 'Returned') return fix('Upload your external certificate again', x.remark || 'It was not accepted.', 'Upload again', open('work', 'xFile'));
+  if (ab.attendance === 'Absent' && ab.all && !(ab.last && ab.last.status === 'Pending')) return wait('You will get a new mid-term date', 'You were absent from the mid-term. We will email you the new date.');
+  if (ab.attendance === 'Absent' && ab.can) return fix('You were absent from the mid-term', 'Send your reason and a document to the HoD to ask for a new date.', 'Send reason', open('exam', 'aWhy'));
+  if (s.missing) return you('Complete your details', 'The university needs your gender, category and backlog information.', 'Fill in details', open('me', 'iGen'));
+  if (s.certificate) return { tone: 'done', say: 'Finished', h: 'Your certificate is ready', t: 'Signed and ready to download.', b: 'Download certificate', f: open('work', 'certBtn') };
+  if (L && !L.done && L.allowed && L.accept) return you('Fill in the details of your internship', 'You may continue without the letters. We need the organisation, the dates and your guide choices.', 'Fill in', open('work', 'accForm'));
+  if (L && !L.done && s.decision !== 'Approved') return !A.some(a => a.status !== 'Closed') ? you('Apply for your department letter', 'The department recommends you to the organisation on its letterhead. You can apply to several organisations.' + due, 'Apply now', open('work', 'letBtn')) :
+    G.length ? you(G.length === 1 ? 'Give your letter to the organisation' : 'Give your letters to the organisations', 'Download and print the letter for ' + G.map(a => a.organisation).join(', ') + '. The HoD signs it on paper. When an organisation accepts you, fill in the acceptance form here.' + due, 'Open my letters', open('work', 'letCard')) :
+    wait('The office is checking your application', 'We will email you when you can download the letter.' + due);
+  if (s.decision !== 'Approved') return wait('The committee is checking your request', 'We will email you the decision.');
+  const now = phaseNow(s); if (now && !now.on) return wait('Phase ' + now.n + ' has not started yet', 'You have finished phase ' + s.phases[s.phases.indexOf(now) - 1].n + '. The department starts phase ' + now.n + ' (' + now.name.toLowerCase() + ') with a notice.');
+  if (!s.guide) return wait('Your internal guide is being decided', 'You will get an email with the name.');
+  if (st.Synopsis && !y.last) return y.block ? wait('Next is your synopsis', y.block) : you('Submit your synopsis', (st['Mid-term'] ? 'It must be approved before the mid-term.' : 'It must be approved first.') + (y.closes ? ' Last date: ' + y.closes + '.' : ''), 'Start synopsis', open('work', 'synBtn'));
+  if (ab.last && ab.last.status === 'Pending') return wait('The HoD is checking your absence', 'We will email you the decision.');
+  if (ab.last && ab.last.status === 'Approved') return wait('You will get a new mid-term date', 'The HoD approved your absence. We will email you the date.');
+  if (y.last && y.last.status === 'Pending' && y.needed) return wait('Your synopsis is being checked', 'We will email you when it is approved.');
+  if (st['Mid-term'] && !ab.attendance) return s.lab ? { tone: 'you', say: 'Coming up', h: 'Mid-term on ' + s.lab.date, t: s.lab.time + '\n' + s.lab.lab + ', seat ' + s.lab.seat, b: 'Add to calendar', f: () => $('calBtn').click() } : wait('Your mid-term date is coming', 'It will appear here when the plan is published.');
+  if (st['Final submission'] && !z.last) return z.block ? wait('Next is your final submission', z.block) : you('Upload your final submission', ['Project report'].concat(st['Turnitin certificate'] ? 'Turnitin AI certificate' : [], st['External certificate'] ? 'certificate from your organisation' : []).join(', ') + '.' + (z.closes ? ' Last date: ' + z.closes + '.' : ''), 'Upload files', open('work', 'finBtn'));
+  if (z.last && z.last.status === 'Pending') return wait('Your guide is checking your final submission', 'We will email you the decision.');
+  if (st['External certificate'] && !x.on) return you('Upload the certificate from your organisation', (z.last ? 'Your guide has approved your work. ' : '') + 'This is the last thing we need from you.', 'Upload certificate', open('work', 'xFile'));
+  return wait(s.certificateMade ? 'Your certificate is being signed' : 'Your certificate is being prepared', 'We will email you when you can download it.');
+}
+function drawNext(n) { $('next').className = 'next ' + n.tone; $('nSay').textContent = n.say; $('nHead').textContent = n.h; $('nText').textContent = n.t; $('nBtn').hidden = !n.b; $('nBtn').textContent = n.b || ''; $('nBtn').onclick = n.f || null; }
+
+/** Progress as a river with one stop for each step. Labels are left out on narrow screens, where the list below has them. */
+let riverNow = null;
+function drawRiver(id, states) {
+  const svg = $(id), w = Math.max(300, svg.parentElement.clientWidth), wide = w > 700, h = wide ? 128 : 66, n = states.length, pad = wide ? 52 : 18, mid = wide ? 44 : 33, amp = wide ? 21 : 13;
+  if (id === 'river') riverNow = states;
+  const pts = states.map((_, i) => [pad + i * (w - 2 * pad) / (n - 1), mid + (i % 2 ? amp : -amp)]), curve = p => p.map((a, i) => { if (!i) return 'M' + a; const b = p[i - 1], m = (a[0] + b[0]) / 2; return 'C' + [m, b[1], m, a[1], a[0], a[1]]; }).join(' ');
+  let last = -1; states.forEach((s, i) => { if (s === 'done') last = i; }); const at = states.findIndex(s => s === 'now' || s === 'stop'), reach = Math.max(last, at);
+  const mk = (t, o) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); Object.entries(o).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
+  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h); svg.replaceChildren(mk('path', { class: 'bed', d: curve(pts) }));
+  if (reach > 0) { const f = mk('path', { class: 'flow', d: curve(pts.slice(0, reach + 1)) }); svg.append(f); if (id === 'river' && !svg.dataset.ran) { const l = f.getTotalLength(); f.style.setProperty('--len', l); f.style.strokeDasharray = l; f.classList.add('go'); svg.dataset.ran = 1; } }
+  pts.forEach((p, i) => { const s = states[i], on = s === 'now' || s === 'stop'; svg.append(mk('circle', { class: 'stop ' + ({ done: 'done', now: 'now', stop: 'halt' }[s] || ''), cx: p[0], cy: p[1], r: on ? 11 : s === 'done' ? 4 : 7 }));
+    if (wide) { const t = mk('text', { class: 'lbl' + (s ? ' on' : ''), x: p[0], y: 112 }); t.textContent = STOPS[i]; svg.append(t); } });
+}
+let sized; addEventListener('resize', () => { clearTimeout(sized); sized = setTimeout(() => { if (!$('home').hidden) drawRiver('riverHome', STOPS.map(() => '')); if (!$('mine').hidden && riverNow) drawRiver('river', riverNow); }, 150); });
+
+const ALL_TABS = { home: ['Overview', 'M4 11l8-7 8 7v9h-5v-6H9v6H4z'], work: ['Submissions', 'M12 16V4M7 9l5-5 5 5M4 15v5h16v-5'], exam: ['Exams', 'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5'], me: ['My details', 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.500-6 8-6s8 2 8 6'], news: ['Notices', 'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4'] };
+/** The exam tab comes with the phase of the first exam. */
+const tabsFor = exams => Object.fromEntries(Object.entries(ALL_TABS).filter(([k]) => k !== 'exam' || exams));
+var TABS = ALL_TABS;
+let tab = 'home';
+const noteKey = n => n.title + '|' + n.date + '|' + n.text, seenNotes = () => { try { return JSON.parse(localStorage.getItem('seen') || '[]'); } catch (e) { return []; } };
+function drawTabs() {
+  const fresh = current ? current.notices.filter(n => !seenNotes().includes(noteKey(n))).length : 0;
+  $('tabs').replaceChildren(...Object.entries(TABS).map(([k, [name, d]]) => { const b = el('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === tab); b.setAttribute('aria-controls', 't-' + k); b.dataset.tab = k; b.tabIndex = k === tab ? 0 : -1;
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; b.append(el('span', name)); if (k === 'news' && fresh) { const c = el('i', String(fresh), 'dot'); c.style.fontStyle = 'normal'; c.setAttribute('aria-label', fresh + ' new'); b.append(c); } b.onclick = () => go(k); return b; }));
+}
+function go(k) { tab = k; Object.keys(ALL_TABS).forEach(x => $('t-' + x).hidden = x !== k); if (k === 'news' && current) try { localStorage.setItem('seen', JSON.stringify(current.notices.map(noteKey))); } catch (e) {} drawTabs(); }
+$('tabs').onkeydown = e => { const k = Object.keys(TABS), d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; go(k[(k.indexOf(tab) + d + k.length) % k.length]); $('tabs').querySelector('[aria-selected=true]').focus(); };
+
+let toastTime; function toast(text) { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(toastTime); toastTime = setTimeout(() => $('toast').hidden = true, 5000); }
+
+/** Calendar file for the mid-term. Times are the local time of the student's device. */
+$('calBtn').onclick = () => { const l = current.lab, d = new Date(l.date), t = [...l.time.matchAll(/(\d+):(\d\d) (AM|PM)/g)].map(m => (Number(m[1]) % 12 + (m[3] === 'PM' ? 12 : 0)) * 100 + Number(m[2])), p = v => String(v).padStart(2, '0'), day = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  if (isNaN(d) || t.length < 2) return toast('Please add it by hand: ' + l.date + ', ' + l.time);
+  const at = v => day + 'T' + String(v).padStart(4, '0') + '00', esc = v => String(v).replace(/([,;\\])/g, '\\$1');
+  download({ name: 'Mid-term.ics', type: 'text/calendar', data: btoa(unescape(encodeURIComponent(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Internship//EN', 'BEGIN:VEVENT', 'UID:' + current.enrollment + '-' + day + '@internship', 'DTSTAMP:' + at(t[0]), 'DTSTART:' + at(t[0]), 'DTEND:' + at(t[1]), 'SUMMARY:' + esc(l.event), 'LOCATION:' + esc(l.lab + ', seat ' + l.seat), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')))) }); toast('Calendar file downloaded. Open it to save the date.'); };
+
+/** Every file box becomes a drop area that checks type and size at once. */
+document.querySelectorAll('input[type=file]').forEach(i => { const box = el('div', '', 'drop'), text = el('div'), kinds = i.accept.replace(/\./g, '').replace('jpg,jpeg', 'jpg').toUpperCase().split(',').join(', '), rest = kinds + ', up to ' + i.dataset.max + ' MB';
+  box.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#14588a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg>'; i.before(box); box.append(text, i);
+  const draw = () => { const f = i.files[0], ext = f && '.' + f.name.split('.').pop().toLowerCase(), bad = f && (!i.accept.split(',').includes(ext) ? 'Choose a ' + kinds + ' file.' : f.size > i.dataset.max * 1048576 ? 'This file is ' + (f.size / 1048576).toFixed(1) + ' MB. The limit is ' + i.dataset.max + ' MB.' : '');
+    i.setCustomValidity(bad || ''); box.className = 'drop' + (!f ? '' : bad ? ' no' : ' ok') + (i.disabled ? ' off' : ''); text.replaceChildren(el('b', f ? f.name : 'Choose a file or drop it here'), el('span', !f ? rest : bad || (f.size > 1048576 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(f.size / 1024)) + ' KB') + '. Tap to change.')); };
+  i.addEventListener('change', draw); i.form.addEventListener('reset', () => setTimeout(draw)); i.redraw = draw; i.ondragenter = () => box.classList.add('over'); i.ondragleave = i.ondrop = () => box.classList.remove('over'); draw(); });
+let fields = [], current = null;
+const SYN = { Pending: 'Waiting for approval.', Approved: 'Approved.', Returned: 'Returned to you. Please correct it and send it again.' };
+/** Department letters: one application for each organisation. Download the letters, then fill in the acceptance form. */
+const LET = { Closed: 'Closed', Pending: 'With the office', Returned: 'Returned', Ready: 'Letter ready' };
+function letterStep(s, ok) { const l = s.letter || {}, a = l.apps || [], has = x => a.some(y => y.status === x);
+  return step('Department letter', l.allowed ? l.done ? 'Not needed. Allowed by the department.' : 'Not needed. Fill in the details of your internship.' : l.done || ok ? 'The organisation has accepted you.' : has('Returned') ? 'An application was returned. Please correct it.' : has('Ready') ? 'Ready. Send the acceptance form when an organisation accepts you.' : has('Pending') ? 'The office is checking your application.' : 'Apply for the letter to your organisation.', l.done || ok ? 'done' : has('Returned') ? 'stop' : 'now'); }
+let letFix = null; // the returned application that is being corrected
+function drawLetter(s) {
+  const l = s.letter, A = l ? l.apps : [], open = A.filter(a => a.status !== 'Closed'), ready = A.filter(a => a.status === 'Ready'); $('letCard').hidden = !l || (!A.length && !l.can && !l.accept); $('letForm').hidden = true; if ($('letCard').hidden) return;
+  $('letText').textContent = s.decision === 'Rejected' ? 'Your internship was not approved. Choose another organisation that accepted you, or apply to a new one.' : l.accepted ? 'Your acceptance letter is uploaded.' + (l.accept ? ' You can change it until the committee decides.' : '') : ready.length ? 'Download and print the letter. The Head of the Department signs it on paper. Then give it to the organisation.' : A.length ? 'You get an email when a letter is ready.' : 'The department recommends you to an organisation on its letterhead (letter of recommendation cum NOC). You can apply to up to ' + l.max + ' organisations. Each one gets a separate letter.';
+  $('letList').replaceChildren(...A.map(a => { const d = el('div', '', 'app'), h = el('h3', a.organisation), w = el('div', '', 'row'); h.append(el('span', l.done && a.status === 'Pending' ? 'Not needed now' : LET[a.status], 'tag' + ({ Pending: ' wait', Returned: ' no', Closed: ' wait' }[a.status] || '')));
+    d.append(h, el('p', 'To: ' + a.to + ', ' + a.address + '\nSent on ' + a.on + (a.number ? '. Letter no. ' + a.number : '') + (a.status === 'Returned' && a.remark ? '\nRemark: ' + a.remark : ''), 'soft')); d.lastChild.style.cssText = 'white-space:pre-line;margin:4px 0 0';
+    if (a.status === 'Ready') { const b = el('button', 'Download letter', l.done ? 'btn line' : 'btn'); b.type = 'button'; b.onclick = async () => { b.disabled = true; put('letMsg', 'Preparing the letter…'); try { download(await call('portalDepartmentLetter', token, a.id)); put('letMsg', ''); } catch (x) { put('letMsg', errText(x), true); } b.disabled = false; }; w.append(b); }
+    if (a.status === 'Returned' && !l.done) { const b = el('button', 'Correct this application', 'btn'); b.type = 'button'; b.onclick = () => letterForm(a); w.append(b); }
+    if (w.children.length) d.append(w); return d; }));
+  $('letBtn').hidden = !l.can; $('letBtn').textContent = open.length ? 'Apply to another organisation' : 'Apply for the letter'; $('letBtn').className = open.length ? 'btn line' : 'btn';
+  $('lOrgs').replaceChildren(...l.organisations.map(o => { const x = el('option'); x.value = o; return x; }));
+  if (l.accept) { const p = $('cPick'), none = l.allowed || (s.company && !ready.length); p.replaceChildren(...[['', 'Choose…']].concat(ready.map(a => [a.id, a.organisation]), l.allowed ? [['-', 'Another organisation, without a letter']] : []).map(o => { const x = el('option', o[1]); x.value = o[0]; return x; }));
+    const now = ready.find(a => a.organisation === s.company) || (ready.length === 1 && !l.allowed && !s.company ? ready[0] : null); p.value = now ? now.id : none && !ready.length ? '-' : ''; $('cPickBox').hidden = !ready.length; $('cOrg').value = s.company || ''; $('cAddr').value = l.address;
+    p.onchange = () => { const a = ready.find(x => x.id === p.value), own = p.value === '-'; $('cPickAddr').textContent = a ? a.address : ''; $('cOwn').hidden = !own; $('cOrg').required = $('cAddr').required = own; p.required = !!ready.length; }; p.onchange();
+    $('cDom').value = s.domain || ''; $('cExtBox').hidden = !l.needGuide; $('cExt').required = l.needGuide;
+    $('cPrefs').replaceChildren(...l.guides.slice(0, 3).map((_, i) => { const d = el('div'), t = el('label', ['First', 'Second', 'Third'][i] + ' choice'), q = el('select'); q.id = 'c' + i; t.htmlFor = q.id; q.required = true; options(q, l.guides); q.value = l.guides.includes(l.prefs[i]) ? l.prefs[i] : ''; d.append(t, q); return d; }));
+    const same = () => { const all = [...$('cPrefs').querySelectorAll('select')]; all.forEach((q, i) => q.setCustomValidity(q.value && all.findIndex(z => z.value === q.value) !== i ? 'Choose a different guide.' : '')); }; $('cPrefs').onchange = same;
+    options($('cType'), l.types); $('cType').value = s.type || ''; $('cExt').value = s.externalGuide || ''; $('cAmt').value = l.amount || ''; $('cFrom').value = s.period.start; $('cTo').value = s.period.end; $('cType').onchange(); }
+  $('accBy').hidden = !l.by.text || l.done; $('accBy').textContent = 'Last date: ' + l.by.text + '. Without the acceptance letter you cannot send the synopsis or take part in the mid-term.'; $('accForm').hidden = !l.accept; $('accBtn').textContent = l.accepted ? 'Save changes' : 'Send'; $('accFile').required = !l.accepted && !l.allowed;
+}
+/** Form F2, empty for a new organisation or filled in to correct a returned one. */
+function letterForm(a) { const l = current.letter, last = l.apps[0] || {}; letFix = a || null;
+  $('lOrg').value = a ? a.organisation : ''; $('lTo').value = a ? a.to : ''; $('lAddr').value = a ? a.address : ''; $('lCgpa').value = current.cgpa || last.cgpa || ''; $('lPhone').value = current.mobile || last.phone || ''; $('lOwn').hidden = !a && !!$('lCgpa').value && !!$('lPhone').value; $('lCgpaLabel').textContent = 'CGPA up to ' + l.cgpaSem + ' semester';
+  $('letLike').hidden = true; $('letForm').hidden = false; $('letBtn').hidden = $('accForm').hidden = true; put('letMsg', ''); $('lOrg').focus(); }
+$('letBtn').onclick = () => letterForm(null);
+$('letNo').onclick = () => { $('letForm').hidden = true; $('letBtn').hidden = !current.letter.can; $('accForm').hidden = !current.letter.accept; put('letMsg', ''); };
+$('lOrg').oninput = () => { $('letLike').hidden = true; };
+/** The same organisation is often written in different ways: the student is asked before a new name is added. */
+async function sendLetter(sure) { const b = $('letForm').querySelector('.btn:not(.line)'); b.disabled = true; $('letLike').hidden = true; put('letMsg', 'Sending…');
+  try { const r = await call('portalApplication', token, { id: letFix ? letFix.id : '', sure: sure === true, organisation: $('lOrg').value, to: $('lTo').value, address: $('lAddr').value, cgpa: $('lCgpa').value, phone: $('lPhone').value });
+    if (r.similar) { const w = el('div', '', 'row'), pick = (t, fn) => { const x = el('button', t, 'btn line'); x.type = 'button'; x.onclick = fn; w.append(x); }; r.similar.forEach(n => pick(n, () => { $('lOrg').value = n; sendLetter(true); })); pick('No, it is a different organisation', () => sendLetter(true));
+      $('letLike').replaceChildren(el('p', 'Is it one of these?'), w); $('letLike').hidden = false; $('letLike').scrollIntoView({ block: 'center' }); put('letMsg', ''); }
+    else { showStudent(r.student); put('letMsg', ''); toast('Sent to the office.'); } } catch (x) { put('letMsg', errText(x), true); }
+  b.disabled = false; }
+$('letForm').onsubmit = e => { e.preventDefault(); sendLetter(false); };
+$('cType').onchange = () => { const t = $('cType').value, need = /^(Paid|Stipend)/.test(t); $('cAmtBox').hidden = !need; $('cAmt').required = need; $('cAmtLabel').textContent = /^Paid/.test(t) ? 'Amount paid to the institution (₹)' : 'Stipend received (₹)'; };
+$('accForm').onsubmit = async e => { e.preventDefault(); const b = $('accBtn'), f = $('accFile').files[0]; if (f && f.size > 5 * 1024 * 1024) return put('letMsg', 'The file must be smaller than 5 MB.', true); b.disabled = true; put('letMsg', 'Uploading…');
+  try { const r = await call('portalAcceptance', token, f ? f.name : '', f ? await readFile(f) : '', { application: $('cPick').value === '-' ? '' : $('cPick').value, organisation: $('cOrg').value, address: $('cAddr').value, domain: $('cDom').value, prefs: [...$('cPrefs').querySelectorAll('select')].map(q => q.value), externalGuide: $('cExt').value, type: $('cType').value, amount: $('cAmt').value, start: $('cFrom').value, end: $('cTo').value }); e.target.reset(); showStudent(r.student); put('letMsg', ''); toast('Received. The committee will check it.'); } catch (x) { put('letMsg', errText(x), true); }
+  b.disabled = false; };
+function drawSynopsis(s, y) {
+  current = s; $('synForm').hidden = true; $('synCard').hidden = !!y.block && !y.last;
+  $('synText').textContent = y.last ? SYN[y.last.status] + ' Sent on ' + y.last.on + (y.last.version > 1 ? ' (version ' + y.last.version + ')' : '') + '.' + (!y.block && y.last.status === 'Pending' ? ' You can still correct it.' : '')
+    : (s.steps['Mid-term'] ? 'Must be approved before the mid-term.' : 'Must be approved by your guide.') + (y.closes ? ' Submit by ' + y.closes + '.' : '');
+  $('synRemark').textContent = y.last && y.last.remark ? 'Remark: ' + y.last.remark : '';
+  $('synLast').replaceChildren(...(y.last ? [['Project title', y.last.title], ['Project domain', y.last.domain], ['External guide', y.last.externalGuide + ', ' + y.last.designation]] : [])
+    .map(d => { const w = el('div'); w.append(el('dt', d[0]), el('dd', d[1])); return w; }));
+  $('synBtn').hidden = !!y.block; $('synBtn').textContent = y.last ? 'Correct my submission' : 'Fill in the form'; $('synBtn').className = y.last ? 'btn line' : 'btn';
+  $('synFixed').textContent = s.name + ', ' + s.enrollment + '. Organisation: ' + s.company + '. Internal guide: ' + (s.guide ? s.guide.name : '') + '. If any of this is wrong, use "Request a change".';
+  [['ySynG', 0], ['yPreG', 1]].forEach(([id, i]) => { $(id).hidden = !y.guides[i]; $(id).href = y.guides[i] || '#'; });
+}
+$('synBtn').onclick = () => { const l = current.synopsis.last || {}, ext = /^n\/?a$/i.test(current.externalGuide) ? '' : current.externalGuide;
+  $('yTitle').value = l.title || ''; $('yDom').value = l.domain || current.domain; $('yName').value = l.externalGuide || ext; $('yDes').value = l.designation || ''; $('yMob').value = l.mobile || ''; $('yMail').value = l.email || '';
+  $('ySyn').required = $('yPre').required = !current.synopsis.last; $('synForm').hidden = false; $('synBtn').hidden = true; put('yMsg', current.synopsis.last ? 'Choose a file only if you want to replace it.' : ''); $('yTitle').focus(); };
+function drawFinal(z) {
+  const l = z.last; $('finForm').hidden = true; $('finCard').hidden = !!z.block && !l;
+  $('finText').textContent = !l ? 'Needed to get your certificate.' + (z.closes ? ' Upload by ' + z.closes + '.' : '') : 'Sent on ' + l.on + (l.version > 1 ? ' (version ' + l.version + ')' : '') + '. ' +
+    (l.status === 'Approved' ? 'Approved by your internal guide.' : l.status === 'Returned' ? 'Your internal guide returned it. Correct it and send it again.' : 'Waiting for your internal guide.');
+  $('finRemark').textContent = l && l.remark ? 'Remark from your guide: ' + l.remark : '';
+  $('finBtn').hidden = !!z.block; $('finBtn').textContent = l ? 'Upload again' : 'Upload files'; $('finBtn').className = l && l.status === 'Pending' ? 'btn line' : 'btn';
+}
+$('finBtn').onclick = () => { const l = current.final.last; const st = current.steps; $('zRep').required = !l; $('zAiBox').hidden = !st['Turnitin certificate']; $('zAi').required = !l && st['Turnitin certificate']; $('zTitleBox').hidden = st.Synopsis; $('zTitle').required = !st.Synopsis; $('zTitle').value = current.final.title || ''; const T = current.final.limit; $('zPctBox').hidden = !T; $('zPct').required = !!T; $('zPct').value = l ? l.percent : ''; $('zPct').oninput(); $('zExtBox').hidden = !!current.external.on || !st['External certificate']; $('zNone').onchange(); $('finForm').hidden = false; $('finBtn').hidden = true; put('zMsg', l ? 'Choose only the file you want to replace.' : ''); };
+$('zNone').onchange = () => { $('zExt').required = !$('zExtBox').hidden && !$('zNone').checked; $('zExt').disabled = $('zNone').checked; $('zExt').redraw(); };
+$('zPct').oninput = () => { const T = current.final.limit, over = Number($('zPct').value) > T; $('zPctText').textContent = !T ? '' : over ? 'This is above the limit of ' + T + '%. You can still send it, but your guide will see a warning and may return it.' : 'The limit is ' + T + '%. Your guide compares this number with the certificate.'; $('zPctText').style.color = over ? 'var(--bad)' : ''; };
+$('finNo').onclick = () => { $('finForm').hidden = true; $('finBtn').hidden = false; put('zMsg', ''); };
+$('finForm').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('.btn'); b.disabled = true;
+  try {
+    const picks = [['zRep', 'report', 'project report', 20], ['zAi', 'ai', 'Turnitin AI certificate', 5]].filter(x => $(x[0]).files[0]);
+    const ext = $('zExtBox').hidden || $('zNone').checked ? null : $('zExt').files[0];
+    if (!picks.length && !ext && (!current.final.limit || $('zPct').value === (current.final.last || {}).percent) && $('zTitle').value.trim() === (current.final.title || '')) throw new Error('Choose at least one file.');
+    if (ext && ext.size > 5 * 1024 * 1024) throw new Error('The external certificate must be smaller than 5 MB.');
+    if (ext) { put('zMsg', 'Uploading the external certificate…'); await call('portalExternalCertificate', token, ext.name, await readFile(ext)); }
+    for (const [id, , label, mb] of picks) if ($(id).files[0].size > mb * 1024 * 1024) throw new Error('The ' + label + ' must be smaller than ' + mb + ' MB.');
+    for (const [id, kind, label] of picks) { const f = $(id).files[0]; put('zMsg', 'Uploading the ' + label + '…'); await call('portalFinalFile', token, kind, f.name, await readFile(f)); }
+    put('zMsg', 'Sending…'); const r = await call('portalFinalSubmit', token, $('zNone').checked, $('zTitle').value, $('zPct').value); e.target.reset(); showStudent(r.student); put('zMsg', 'Sent to your internal guide.'); toast('Sent to your internal guide.');
+  } catch (x) { put('zMsg', errText(x), true); }
+  b.disabled = false; };
+$('absForm').onsubmit = async e => { e.preventDefault(); const f = $('aFile').files[0], b = e.target.querySelector('.btn'); b.disabled = true;
+  try { if (f.size > 10 * 1024 * 1024) throw new Error('The document must be smaller than 10 MB.'); put('aMsg', 'Sending…');
+    const r = await call('portalAbsence', token, $('aWhy').value, f.name, await readFile(f)); e.target.reset(); showStudent(r.student); put('aMsg', 'Sent to the HoD. We will email you the decision.'); toast('Sent to the HoD. We will email you the decision.');
+  } catch (x) { put('aMsg', errText(x), true); } b.disabled = false; };
+$('infoForm').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('.btn'); b.disabled = true; put('iMsg', 'Saving…');
+  try { const r = await call('portalCompleteInfo', token, infoRead('i')); showStudent(r.student); put('iMsg', 'Details saved. Thank you.'); toast('Details saved. Thank you.'); } catch (x) { put('iMsg', errText(x), true); } b.disabled = false; };
+$('extForm').onsubmit = async e => { e.preventDefault(); const f = $('xFile').files[0]; $('extBtn').disabled = true;
+  try { if (f.size > 5 * 1024 * 1024) throw new Error('The certificate must be smaller than 5 MB.'); put('xMsg', 'Uploading…');
+    const r = await call('portalExternalCertificate', token, f.name, await readFile(f)); e.target.reset(); showStudent(r.student); put('xMsg', 'Received. Thank you.'); toast('Received. Thank you.');
+  } catch (x) { put('xMsg', errText(x), true); } $('extBtn').disabled = false; };
+$('synNo').onclick = () => { $('synForm').hidden = true; $('synBtn').hidden = false; put('yMsg', ''); };
+$('synForm').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('.btn'); b.disabled = true;
+  try {
+    for (const [id, kind, label] of [['ySyn', 'synopsis', 'synopsis'], ['yPre', 'presentation', 'presentation']]) { const f = $(id).files[0]; if (!f) continue;
+      if (f.size > 10 * 1024 * 1024) throw new Error('The ' + label + ' must be smaller than 10 MB.');
+      put('yMsg', 'Uploading the ' + label + '…'); await call('portalSynopsisFile', token, kind, f.name, await readFile(f)); }
+    put('yMsg', 'Saving…');
+    const r = await call('portalSynopsisSubmit', token, { title: $('yTitle').value, domain: $('yDom').value, externalGuide: $('yName').value, designation: $('yDes').value, mobile: $('yMob').value, email: $('yMail').value });
+    e.target.reset(); showStudent(r.student); put('yMsg', 'Submitted. Your guide, the coordinator or the HoD will check it.'); toast('Submitted. Your guide, the coordinator or the HoD will check it.');
+  } catch (x) { put('yMsg', errText(x), true); }
+  b.disabled = false; };
+$('editBtn').onclick = () => { $('editForm').hidden = false; $('editBtn').hidden = true; put('eMsg', ''); $('eField').onchange(); $('eField').focus(); };
+$('editNo').onclick = () => { $('editForm').hidden = true; $('editBtn').hidden = false; put('eMsg', ''); };
+$('eField').onchange = () => { const f = fields.find(x => x.field === $('eField').value), pick = !!(f && f.options);
+  $('eNow').textContent = f ? 'Now: ' + (f.now || 'blank') : ''; $('ePick').hidden = !pick; $('eText').hidden = pick; $('eText').type = f && f.date ? 'date' : 'text'; $('eText').value = '';
+  $('eLetterBox').hidden = !(f && f.letter); $('eLetter').required = !!(f && f.letter);
+  $('ePick').required = pick; $('eText').required = !pick; if (pick) options($('ePick'), f.options); };
+$('editForm').onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
+  const f = $('eLetterBox').hidden ? null : $('eLetter').files[0];
+  if (f && f.size > 5 * 1024 * 1024) return say('The acceptance letter must be smaller than 5 MB.', true);
+  const r = await call('portalEditRequest', token, $('eField').value, $('ePick').hidden ? $('eText').value : $('ePick').value, $('eWhy').value, f ? { name: f.name, data: await readFile(f) } : null);
+  if (!r.ok) return say(r.message, true);
+  e.target.reset(); showStudent(r.student); say(''); put('eMsg', 'Request sent. The coordinator will decide.'); }); };
+$('certBtn').onclick = async () => { $('certBtn').disabled = true; put('dlMsg', 'Preparing the file…');
+  try { download(await call('portalMyCertificate', token)); put('dlMsg', ''); } catch (e) { put('dlMsg', errText(e), true); } $('certBtn').disabled = false; };
+$('certForm').onsubmit = async e => { e.preventDefault(); put('certMsg', 'Checking…');
+  try { const r = await call('portalCheckCertificate', $('certNo').value, $('certName').value);
+    put('certMsg', r.ok ? 'Valid. Issued to ' + r.name + ' on ' + r.date + ' for an internship at ' + r.company + ' (' + r.year + ').' : r.message, !r.ok);
+  } catch (x) { put('certMsg', errText(x), true); } };
+
+async function busy(form, work) {
+  const b = form.querySelector('.btn'); b.disabled = true; b.classList.add('busy'); say('');
+  try { await work(); } catch (e) { say(errText(e), true); }
+  b.disabled = false; b.classList.remove('busy');
+}
+/** Sends by itself after the sixth digit. A new code can be asked for after 40 seconds. */
+['code', 'rCode'].forEach(id => $(id).oninput = () => { const v = $(id).value.replace(/\D/g, ''); $(id).value = v; if (v.length === 6) $(id).form.requestSubmit(); });
+const timers = {}; function resend(id, form) { let n = 40; clearInterval(timers[id]); const b = $(id), show = () => { b.disabled = n > 0; b.textContent = n > 0 ? 'Send a new code in ' + n + ' seconds' : 'Send a new code'; }; show(); timers[id] = setInterval(() => { n--; show(); if (n <= 0) clearInterval(timers[id]); }, 1000); b.onclick = () => $(form).requestSubmit(); }
+$('ask').onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
+  await call('portalSendCode', $('enr').value); say(''); $('ask').hidden = true; $('check').hidden = false; $('code').value = ''; $('code').focus(); resend('again', 'ask'); }); };
+$('check').onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
+  const r = await call('portalVerify', $('enr').value, $('code').value, $('remember').checked, deviceName());
+  if (!r.ok) return say('That code is wrong or has expired. Check it, or ask for a new one.', true);
+  say(''); keep(r.token); if (r.device) keepDevice(r.device); $('remember').checked = false; showStudent(r.student); scrollTo(0, 0); }); };
+
+let regToken = '';
+function infoSetup(x, info) { options($(x + 'Gen'), info.genders); options($(x + 'Cat'), info.categories); options($(x + 'Back'), ['No', 'Yes']); }
+const infoRead = x => ({ gender: $(x + 'Gen').value, category: $(x + 'Cat').value, backlog: $(x + 'Back').value });
+const allPages = [...document.querySelectorAll('#r3 .w')], allNames = ['About you', 'Your internship', 'Letter and guides', 'Check and submit'], used = (x, i) => !shortForm || i === 0 || i === 3;
+let page = 0, pages = allPages, names = ['Email', 'Code'].concat(allNames);
+const bar = n => { $('wBar').replaceChildren(...names.map((_, i) => el('i', '', i <= n ? 'on' : ''))); $('wText').textContent = 'Step ' + (n + 1) + ' of ' + names.length + ': ' + names[n]; };
+const regStep = n => { [1, 2, 3].forEach(i => $('r' + i).hidden = i !== n); say(''); pages = allPages.filter(used); names = ['Email', 'Code'].concat(allNames.filter(used)); allPages.forEach(x => x.hidden = true); if (n === 3) turn(0); else bar(n - 1); };
+function turn(n) { page = n; pages.forEach((p, i) => p.hidden = i !== n); bar(n + 2); $('wBack').textContent = n ? 'Back' : 'Cancel'; $('wNext').textContent = n === pages.length - 1 ? 'Submit registration' : 'Continue'; if (n === pages.length - 1) review(); $('reg').scrollIntoView({ block: 'start' }); const f = pages[n].querySelector('input,select'); if (f) f.focus({ preventScroll: true }); }
+const pageOk = () => { const bad = [...pages[page].querySelectorAll('input,select,textarea')].find(f => !f.checkValidity()); if (bad) bad.reportValidity(); return !bad; };
+function review() { const v = id => { const e = $(id); return e.tagName === 'SELECT' ? e.selectedOptions[0].textContent : e.value; };
+  $('revList').replaceChildren(...[['Programme', $('rProg').selectedOptions[0] ? $('rProg').selectedOptions[0].textContent : ''], ['Name', v('fName')], ['Gender', v('fGen')], ['Category', v('fCat')], ['Repeating the internship', v('fBack')], ...(shortForm ? [[$('fCgpaLabel').textContent, v('fCgpa')], ['Mobile number', v('fPhone')]] : [['Organisation', $('fOrg').value === '__other' ? v('fOrgNew') : v('fOrg')], ['External guide', v('fExt')], ['Type', v('fType') + ($('amtBox').hidden ? '' : ', ₹' + v('fAmt'))], ['Internship period', [v('fFrom'), v('fTo')].map(d => d.split('-').reverse().join('/')).join(' to ')], ['Acceptance letter', $('fFile').files[0].name], ['Domain', v('fDom')], ['Guide preferences', [...document.querySelectorAll('#prefs select')].map((s, i) => (i + 1) + '. ' + s.value).join('  ')]])].map(d => { const w = el('div'); w.append(el('dt', d[0]), el('dd', d[1])); return w; })); }
+$('wBack').onclick = () => { if (page) { say(''); turn(page - 1); } else document.querySelector('.cancel').click(); };
+addEventListener('beforeunload', e => { if (!$('reg').hidden && !$('r3').hidden) e.preventDefault(); });
+const options = (sel, names, extra) => { const first = el('option', 'Choose…'); first.value = '';
+  sel.replaceChildren(first, ...names.map(n => el('option', n)));
+  if (extra) { const o = el('option', extra); o.value = '__other'; first.after(o); } };
+$('regBtn').onclick = () => { $('home').hidden = true; $('reg').hidden = false; regStep(1); scrollTo(0, 0); $('rEnr').focus(); };
+document.querySelectorAll('.cancel').forEach(b => b.onclick = () => { $('reg').hidden = true; $('home').hidden = false; say(''); drawRiver('riverHome', STOPS.map(() => '')); });
+$('rBack').onclick = () => regStep(1);
+$('r1').onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
+  const r = await call('portalRegisterCode', $('rEnr').value, $('rMail').value, $('rProg').value);
+  if (!r.ok) return say(r.message, true);
+  $('rTo').textContent = $('rMail').value; $('rCode').value = ''; regStep(2); $('rCode').focus(); resend('rAgain', 'r1'); }); };
+$('r2').onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
+  const r = await call('portalRegisterVerify', $('rEnr').value, $('rMail').value, $('rCode').value);
+  if (!r.ok) return say(r.message, true);
+  if (r.already) { say(''); keep(r.token); return showStudent(r.student); }
+  regToken = r.token; infoSetup('f', r.info); options($('fOrg'), r.organisations, 'Not in this list (type the name)'); options($('fType'), r.types);
+  $('prefs').replaceChildren(...r.guides.slice(0, 3).map((_, i) => { const d = el('div'), l = el('label', 'Preference ' + (i + 1)), s = el('select');
+    s.id = 'p' + i; l.htmlFor = s.id; s.required = true; options(s, r.guides); s.onchange = lockPrefs; d.append(l, s); return d; }));
+  regStep(3); }); };
+function lockPrefs() { const all = [...document.querySelectorAll('#prefs select')];
+  all.forEach(s => [...s.options].forEach(o => o.disabled = !!o.value && all.some(x => x !== s && x.value === o.value))); }
+$('fOrg').onchange = () => { const o = $('fOrg').value === '__other'; $('orgBox').hidden = !o; $('fOrgNew').required = o; $('orgNot').textContent = o ? 'Choose from the list instead' : 'My organisation is not in the list'; };
+$('orgNot').onclick = () => { const o = $('fOrg').value === '__other'; $('fOrg').value = o ? '' : '__other'; $('fOrg').onchange(); $(o ? 'fOrg' : 'fOrgNew').focus(); };
+$('fType').onchange = () => { const t = $('fType').value, need = /^(Paid|Stipend)/.test(t); $('amtBox').hidden = !need; $('fAmt').required = need && !$('fTypeBox').hidden;
+  $('amtLabel').textContent = /^Paid/.test(t) ? 'Amount paid to the institution (₹)' : 'Stipend received (₹)'; };
+const readFile = f => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1] || ''); r.onerror = bad; r.readAsDataURL(f); });
+$('r3').onsubmit = e => { e.preventDefault(); if (!pageOk()) return; if (page < pages.length - 1) { say(''); return turn(page + 1); } busy(e.target, async () => {
+  const f = $('fFileBox').hidden ? null : $('fFile').files[0];
+  if (f && f.size > 5 * 1024 * 1024) return say('The acceptance letter must be smaller than 5 MB.', true);
+  const r = await call('portalRegisterSubmit', regToken, { name: $('fName').value, ...infoRead('f'),
+    company: $('fOrg').value === '__other' ? $('fOrgNew').value : $('fOrg').value, externalGuide: $('fExt').value, domain: $('fDom').value,
+    type: $('fType').value, amount: $('fAmt').value, start: $('fFrom').value, end: $('fTo').value, prefs: [...document.querySelectorAll('#prefs select')].map(s => s.value), letter: f ? { data: await readFile(f) } : null, cgpa: $('fCgpa').value, phone: $('fPhone').value });
+  if (!r.ok) return say(r.message, true);
+  say(''); e.target.reset(); $('fOrg').onchange(); $('rProg').onchange(); $('orgBox').hidden = $('amtBox').hidden = true; keep(r.token); showStudent(r.student); scrollTo(0, 0);
+  toast(r.emailed ? 'You are registered. A PDF of your details was sent to your email.' : 'You are registered. A PDF of your details will come by email later.'); }); };
+$('back').onclick = () => { $('check').hidden = true; $('ask').hidden = false; $('code').value = ''; say(''); };
+$('out').onclick = async () => { const t = token, k = device; keep(''); keepDevice('');
+  try { await call('portalSignOut', t, k); } catch (e) {}
+  leave(); };
+function leave() {
+  $('mine').hidden = true; $('out').hidden = true; $('home').hidden = false; go('home'); delete $('river').dataset.ran; $('back').click();
+  loadHome(); }
+$('outAll').onclick = async () => { if (!confirm('Sign out on every phone and computer? You will need a new code next time.')) return;
+  try { await call('portalForgetAll', token); } catch (e) { return toast(errText(e)); }
+  keep(''); keepDevice(''); leave(); };
+loadHome().then(async () => {
+  try {
+    if (token) { const r = await call('portalStudent', token); if (r.ok) return showStudent(r.student); keep(''); }
+    if (device) { const r = await call('portalRemembered', device); if (!r.ok) return keepDevice(''); keep(r.token); showStudent(r.student); }
+  } catch (e) {} });
+</script>
+</body>
+</html>

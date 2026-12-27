@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_blank">
+<meta charset="utf-8">
+<title>Internship Management System - Teachers</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<script src="config.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10243a;--soft:#4a6075;--river:#14588a;--deep:#0b3557;--mist:#eaf1f5;--pale:#cfe0ea;--line:#c3d3de;--card:#fff;--muga:#e3a72f;--sun:#fdf3dc;--bad:#b3192c;--rose:#fbe6e8;--ok:#0f6b52;--mint:#dff1ea}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}.fno{margin:0 0 10px;font-weight:600;font-size:15px;color:var(--river)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--mist);color:var(--ink);font:400 17px/1.55 'Anek Latin',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,.next h2{font-stretch:118%;letter-spacing:-.012em;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(31px,5.4vw,50px);font-weight:700;margin:0}
+h2{font-size:25px;font-weight:650;margin:0 0 8px}
+h3{font-size:18px;font-weight:600;margin:0;line-height:1.35}
+p{margin:0 0 12px}.soft{color:var(--soft)}a{color:var(--river)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
+.top span{font-weight:500}
+label{display:block;font-weight:550;margin:18px 0 6px}
+input,select,textarea{width:100%;font:inherit;padding:12px 14px;border:1.5px solid #7d93a4;border-radius:10px;background:#fff;color:var(--ink);min-height:50px}
+input:focus,select:focus,textarea:focus{border-color:var(--river)}
+input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--river)}
+.checkline{display:flex;gap:12px;align-items:center;font-weight:400}
+.hint{font-size:15px;color:var(--soft);margin:6px 0 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-weight:600;border:1.5px solid var(--river);background:var(--river);color:#fff;border-radius:10px;padding:11px 20px;min-height:50px;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--deep);border-color:var(--deep)}.btn[disabled]{opacity:.6;cursor:default}
+.btn.line{background:transparent;color:var(--river)}.btn.line:hover{background:#dbe8f0}
+.btn.busy::before{content:"";width:17px;height:17px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+:focus-visible{outline:3px solid var(--muga);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.msg{min-height:0;margin:14px 0 0;font-weight:500}.msg:empty{display:none}.msg.bad{color:var(--bad)}
+.tag{display:inline-block;font-size:15px;font-weight:600;border-radius:6px;padding:1px 9px;background:var(--mint);color:var(--ok);margin-left:8px}
+.tag.wait{background:var(--sun);color:#6c4a00}.tag.no{background:var(--rose);color:var(--bad)}
+ul{list-style:none;margin:0;padding:0}
+.list li{padding:16px 0;border-top:1px solid var(--line)}.list li:first-child{border-top:0;padding-top:4px}
+.list p{white-space:pre-line;overflow-wrap:anywhere}.list time{color:var(--soft)}
+dl{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px 24px}dt{color:var(--soft);font-size:15px}dd{margin:0;font-weight:550;overflow-wrap:anywhere}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.pair{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+#out{white-space:nowrap;flex:none}.brand{display:flex;align-items:center;gap:14px}.brand img{height:62px;width:auto;flex:none}.brand p{margin:0;line-height:1.3}
+.wrap{max-width:1360px}h1{font-size:26px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);margin:0;background:var(--ink);color:#fff;font-weight:550;border-radius:12px;padding:14px 22px;max-width:min(720px,calc(100% - 32px));z-index:9;box-shadow:0 6px 24px #10243a55}#toast.bad{background:var(--bad)}
+.card{background:#fff;border-radius:18px;padding:26px 28px;min-width:0}.narrow{max-width:760px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+#app{display:grid;grid-template-columns:216px minmax(0,1fr);gap:0 32px;align-items:start;padding:8px 0 60px}
+#app>*{grid-column:2}#v-todo{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}#side{grid-column:1;grid-row:1/span 40;position:sticky;top:16px}
+nav{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}#navBtn{display:none}
+nav h3{margin:12px 14px 2px;font-size:14.5px;font-weight:600;line-height:1.35;color:var(--soft)}nav h3 em{font-style:normal;font-weight:500;color:#6c4a00;background:var(--sun);border-radius:5px;padding:0 7px;margin-left:6px;white-space:nowrap}
+nav button{font:inherit;font-weight:500;text-align:left;padding:7px 14px;border-radius:10px;border:0;background:none;color:var(--ink);cursor:pointer;min-height:40px;display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:nowrap}
+nav button.off{color:var(--soft)}nav button em{font-style:normal;font-size:14px;color:var(--soft)}nav button[aria-current] em{color:#fff}
+.phases{list-style:none;margin:14px 0 0;padding:0}.phases li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 0;border-top:1px solid var(--line)}.phases li:first-child{border-top:0}.phases b{flex:1 1 260px}.phases .soft{margin:0}
+nav button:hover{background:#dbe8f0}nav button[aria-current]{background:var(--river);color:#fff;font-weight:600}
+.dot{min-width:24px;height:24px;border-radius:12px;background:var(--muga);color:#241900;font-size:14px;font-weight:650;line-height:24px;text-align:center;padding:0 7px;font-style:normal}
+.scroll{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--line)}
+th{border-top:0;font-weight:600;color:var(--soft);white-space:nowrap}td small{display:block;color:var(--soft);font-size:14.5px}tbody tr:hover,table>tr:hover{background:#f4f8fb}
+td select{width:auto;padding:7px 10px;min-height:42px}td input{min-height:42px}td .tag{margin-left:0}
+.btn.small{padding:6px 13px;min-height:40px;font-size:15.5px;border-radius:8px}
+.nofin>*:not(.row),.nofin .row>button:not(#xMail){display:none}.check{display:flex;gap:12px;align-items:center;margin-top:18px;font-weight:500}
+.labrow{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:10px;margin-top:8px}
+.head>*{max-width:100%}.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center}.head input:not([type=checkbox]){max-width:300px}
+.todo button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;padding:15px 0;cursor:pointer;border-top:1px solid var(--line)}.todo li:first-child button{border-top:0}
+.todo button:hover b{text-decoration:underline}.todo button:focus-visible{outline:3px solid var(--muga);outline-offset:2px}.todo strong{font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--river)}.todo b{font-size:19px;font-weight:600;display:block}.todo span{color:var(--soft)}
+.flowbar{display:grid;grid-template-columns:150px minmax(0,1fr) 34px;gap:14px;align-items:center;padding:7px 0}.flowbar i{height:16px;border-radius:8px;background:var(--river);display:block;min-width:3px}.flowbar.end i{background:var(--ok)}.flowbar b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:980px){#v-todo,.cols{grid-template-columns:minmax(0,1fr)}.scroll table{min-width:720px}#app{grid-template-columns:minmax(0,1fr);gap:0}#app>*{grid-column:1}#side{position:static;grid-row:auto;min-width:0;margin-bottom:16px}
+ #navBtn{display:flex;width:100%;justify-content:space-between;background:#fff}#navBtn::after{content:"";width:9px;height:9px;border:solid var(--river);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin:-5px 6px 0 0}#navBtn[aria-expanded=true]::after{transform:rotate(225deg);margin-top:5px}
+ nav{display:none;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px;margin-top:8px}nav.open{display:grid}nav button{min-height:46px}}
+.tick{width:20px;height:20px;margin:0 10px 0 0;vertical-align:-4px;accent-color:var(--river)}.bar{margin:16px 0 6px}.mailbox{display:flex;flex-wrap:wrap;gap:2px 12px;width:100%;text-align:left;font:inherit;font-size:15.5px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px;cursor:pointer}.mailbox b{flex-basis:100%}.mailbox:hover{border-color:var(--river)}.badtext{color:var(--bad);font-weight:600}
+.plain{font:inherit;font-size:15px;background:none;border:0;color:var(--river);text-decoration:underline;padding:10px 0;cursor:pointer;text-align:left}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}.counts div{border-top:3px solid var(--pale);padding-top:8px}.counts strong{display:block;font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}.counts span{color:var(--soft);font-size:15px}
+@media(max-width:760px){.counts{grid-template-columns:repeat(2,minmax(0,1fr))}.mailbox b{flex-basis:auto}}
+header.top{padding-top:16px;padding-bottom:12px}
+@media(max-width:760px){.wrap{padding:0 14px}.todo button{grid-template-columns:44px minmax(0,1fr)}.todo button>span{display:none}.top .soft{font-size:15px}#yearBar:not([hidden]){display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px}#yearBar #progBox{margin:0!important}.card{padding:20px 16px;border-radius:16px}.brand img{height:50px}}
+#sheets{display:none;font-family:'Times New Roman',Times,serif;font-stretch:100%}#sheets *{font-family:inherit;font-stretch:inherit;letter-spacing:0}
+.lhead{text-align:center;font-size:11pt;line-height:1.2;border-bottom:1px solid #000;padding-bottom:4pt;color:#000}.lhead img{height:60pt;display:block;margin:0 auto 2pt}.lhead .l1{font-size:14pt}.lhead .l2{font-size:12pt;font-weight:bold}
+.paper{font-family:'Times New Roman',Times,serif;font-size:12pt}.paper .pdate{text-align:right;font-weight:bold;margin:8px 0}.paper h2{font:bold 14pt 'Times New Roman',Times,serif;text-align:center;text-decoration:underline;margin:0 0 10px;letter-spacing:0}.paper .ptext{white-space:pre-line;text-align:justify;margin:0 0 14px}.paper .pqr{text-align:center;font-size:10pt;margin:4px 0 12px;break-inside:avoid}.paper .pqr img{display:block;width:34mm;height:34mm;margin:0 auto 2px;image-rendering:pixelated}.paper .mid{text-align:center;font-size:13pt}.paper table{width:100%;border-collapse:collapse;font-size:10.5pt;min-width:0}.paper thead{display:table-header-group}.paper th,.paper td{border:1px solid #000;padding:4px 5px;text-align:center;vertical-align:middle;color:#000;font-size:10.5pt;white-space:pre-line}.paper td.left{text-align:left}.paper tr,.paper .end{break-inside:avoid}.paper td.none{border:0;padding:0}.paper .psign{width:75mm;margin:70px 0 0 auto;text-align:center;font-size:12pt;break-inside:avoid}
+@media print{body.signing header,body.signing main{display:none!important}body.signing #sheets{display:block;color:#000;font-size:11pt;line-height:1.25}body.signing{background:#fff}
+.sheet{break-after:page}.sheet:last-child{break-after:auto}.sheet,.sheet .top{position:relative}.sheet{padding:0 1px}.sheet .lhead{margin-bottom:3mm}.sheet .line small{display:block;font-size:10pt;margin-top:1mm;color:#000}.sheet h2,.sheet h3{text-align:center;margin:0 0 2mm;color:#000}.sheet h2{font-size:14pt}.sheet h3{font-size:12pt}
+.sheet .facts{display:flex;justify-content:space-between;gap:6mm;margin:4mm 0 3mm;font-weight:600}
+.sheet table{font-size:10.5pt;min-width:0}.sheet thead{display:table-header-group}.sheet tr{break-inside:avoid}.sheet th,.sheet td{border:1px solid #000;padding:1.5mm 2mm;color:#000;vertical-align:middle}.sheet td{height:10.5mm}
+#sheets .annex{position:relative;box-sizing:border-box;height:296.8mm;padding:65pt 72pt 0;break-after:page;overflow:hidden;font:12pt/1.32 'Times New Roman',Times,serif;font-stretch:100%}.annex:last-child{break-after:auto}
+.annex .adate{text-align:right;margin:14.3pt 0 0}.annex h2{font:bold 14pt/1.32 'Times New Roman',Times,serif;letter-spacing:0;text-align:center;margin:26pt 0 24pt;color:#000}.annex .atext{text-align:justify;line-height:1.95;margin:0;max-width:none}
+.asign{position:absolute;left:72pt;right:72pt;top:652.5pt;display:grid;grid-template-columns:286pt 165pt;font-size:11pt}.afoot{position:absolute;left:0;right:0;bottom:34.6pt;text-align:center;font-size:9pt;line-height:1.32}
+.sheet .end{break-inside:avoid}.sheet .top{border:0!important;padding:0!important}.sheet .foot{break-inside:avoid;display:flex;justify-content:space-between;margin-top:9mm}.sheet .line{margin-top:14mm;border-top:1px solid #000;padding-top:1mm;width:62mm;text-align:center}
+header,nav,.noprint,#toast{display:none!important}main{margin:0;padding:0}.card{border:0;padding:0}body{background:#fff}.scroll{overflow:visible}}
+</style>
+</head>
+<body>
+<header class="wrap top"><div class="brand"><img id="logo" alt="" hidden><div><h1 id="title">Internship Management System</h1><p class="soft"><span id="dept"></span> <span id="lead">For teachers. Manage registration, notices, labs and certificates.</span></p></div></div><button class="btn line" id="out" hidden>Sign out</button></header>
+<main><div class="wrap">
+  <section class="card narrow" id="login">
+    <h2>Teacher sign-in</h2>
+    <form id="l1"><p class="soft">Use the email saved for you by the department.</p><label for="lMail">Email</label><input id="lMail" type="email" autocomplete="email" required>
+      <div class="row"><button class="btn">Email me a code</button></div></form>
+    <form id="l2" hidden><p class="soft">If this email belongs to a teacher, a code is on its way.</p><label class="check" style="margin-top:14px"><input type="checkbox" id="lKeep">Remember this device</label><p class="hint">Next time you will not need a code here. Do not tick this on a lab or shared computer.</p><label for="lCode">6-digit code</label><input id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <div class="row"><button class="btn">Sign in</button><button class="btn line" type="button" id="lBack">Change email</button></div></form>
+    <p class="msg" id="lMsg" role="status"></p>
+  </section>
+  <div id="app" hidden>
+    <div id="side" class="noprint"><div id="yearBar" style="margin-bottom:14px" hidden><div id="progBox" style="margin-bottom:12px" hidden><label for="progPick" style="margin:0 0 4px">Programme</label><select id="progPick"></select></div><div id="yearBox"><label for="yearPick" style="margin:0 0 4px">Year</label><select id="yearPick"></select></div><span id="yearNote" class="tag wait" style="margin:8px 0 0" hidden>Earlier year</span></div>
+    <button type="button" id="mailBox" class="mailbox" hidden></button>
+    <button type="button" class="btn line" id="navBtn" aria-expanded="false" aria-controls="nav"></button><nav id="nav" aria-label="Sections"></nav><button type="button" class="plain" id="outAll">Sign out on all my devices</button></div>
+    <p id="toast" role="status" hidden></p>
+    <div class="card noprint" id="warn" hidden style="margin-bottom:16px;border-color:var(--gold)"><h3>Please check</h3><ul id="warnList" style="list-style:disc;padding-left:20px;margin-top:6px"></ul></div>
+    <section class="card" id="lockBox" hidden><h2 id="lockHead"></h2><p id="lockText"></p><div class="row"><button class="btn" type="button" id="lockGo"></button></div></section>
+    <section class="card noprint" id="phaseBox" hidden style="margin-bottom:16px"><h2>Phases</h2><ol class="phases" id="phases"></ol></section>
+    <div id="v-todo" class="cols"><section class="card"><h2 id="todoHead"></h2><ul class="todo" id="todo"></ul></section><section class="card" id="whereBox"><h2>Where students are now</h2><p class="soft">Each student is counted once, at the first step they still have to finish.</p><div id="where"></div></section></div>
+    <section class="card" id="v-students" hidden><div class="head"><h2 id="stuHead">Students</h2><input id="find" type="search" placeholder="Search name, number, guide" aria-label="Search students"></div><p class="soft" id="stuHint" style="margin-top:8px" hidden>Approved students, those without a guide first. Tick students and choose a guide, or use a CSV file. For the automatic draft from the three choices, use the menu of the Google Sheet.</p><div id="chooseBox" hidden style="margin-top:20px"><h3 id="chooseHead"></h3><ul class="list" id="choose"></ul><h3 style="margin-top:22px">Your students</h3></div><form id="fixForm" hidden style="margin:20px 0"><p class="fno">F10 Correction Form</p><h3 id="fixHead"></h3><p class="soft" style="margin:2px 0 0">First make sure that the request really comes from the student. The student gets an email and must sign in again.</p>
+      <div class="two"><div><label for="fixMail">Email</label><input id="fixMail" type="email" maxlength="100" required></div><div><label for="fixNo">Enrollment number</label><input id="fixNo" maxlength="30" required></div><div id="fixProgBox"><label for="fixProg">Programme</label><select id="fixProg"></select></div></div>
+      <label for="fixWhy">Reason</label><input id="fixWhy" maxlength="300" required><p class="hint">A letter that already shows the wrong number must be made again. The student gets a message to apply again. After a certificate is made, cancel it first.</p>
+      <div class="row"><button class="btn">Save correction</button><button class="btn line" type="button" id="fixNoSave">Cancel</button><button class="btn line" type="button" id="fixLeft">Student left the internship</button></div></form>
+      <form id="leftForm" hidden style="margin:20px 0"><p class="fno">F11 Withdrawal Form</p><h3 id="leftHead"></h3><p class="soft" id="leftInfo" style="margin:2px 0 0"></p><div class="two"><div><label for="leftDay">Date on which the student left</label><input id="leftDay" type="date" required></div><div><label for="leftWhy">Reason</label><input id="leftWhy" maxlength="300" required></div></div>
+      <div class="row"><button class="btn">Mark as left</button><button class="btn line" type="button" id="leftNo">Cancel</button></div></form><div id="stuBar" class="bar"><div class="row"><button class="btn line" type="button" id="stuAll"></button><button class="btn" type="button" id="stuOk"></button></div>
+        <div id="stuGuideBox"><div class="row" style="align-items:center"><label for="stuGuide" style="margin:0">Internal guide</label><select id="stuGuide" style="width:auto;max-width:100%"></select><button class="btn line" type="button" id="stuGive"></button></div>
+        <div class="row" style="align-items:center"><button class="btn line" type="button" id="csvDown">Download guide list (CSV)</button><button class="btn line" type="button" id="csvUp">Upload guide list (CSV)</button></div><p class="hint">For many students: download the list, fill in the column "Internal guide" in Excel, save it as CSV and upload it. You see a check before anything is saved.</p></div></div>
+      <div class="scroll"><table id="stu"></table></div><div id="goneBox" hidden style="margin-top:34px"><h3 id="goneHead"></h3><p class="soft" style="margin:2px 0 0">They are not in any other list. Their records and files are kept.</p><div class="scroll"><table id="gone"></table></div></div></section>
+    <div id="v-letters" hidden class="stack">
+      <section class="card"><p class="fno">F2 Department Letter Form</p><h2 id="aHead"></h2><p class="soft" id="aText"></p><div class="row"><button class="btn" type="button" id="aAll"></button></div><ul class="list" id="aNew" style="margin-top:20px"></ul></section>
+      <section class="card" id="orgBox"><h2 id="orgHead"></h2><p class="soft">Students write the same organisation in different ways. Choose "Same as" once, and the next student who writes it that way gets the standard name by itself.</p><ul class="list" id="orgs"></ul><datalist id="orgAll"></datalist></section>
+      <section class="card" id="numBox"><h2>Letter numbers</h2><p class="soft">On: each letter gets the next number by itself. Off: it is typed for each letter, or written by hand. If the register was used for another letter, correct the next number here.</p>
+        <form id="numForm" class="row" style="align-items:center"><label for="numOn" style="margin:0">Automatic number</label><select id="numOn" style="width:auto"><option value="Off">Off</option><option value="On">On</option></select><span class="row" id="numNextBox" style="margin:0;align-items:center"><label for="numNext" style="margin:0">Next number</label><input id="numNext" maxlength="40" style="width:240px"></span><button class="btn line">Save</button></form></section>
+      <section class="card"><div class="head"><h2>Letters of all students</h2><div class="row" style="margin:0"><button class="btn line" type="button" id="aDown"></button><button class="btn line" type="button" id="aMail"></button></div></div><p class="soft" style="margin-top:8px">The office or the student downloads and prints the letter. The HoD signs it on paper.</p><p id="aBy" style="margin:4px 0 0"></p>
+        <label class="check"><input type="checkbox" id="aOnly" checked>Hide students who are accepted</label><div class="scroll"><table id="apps"></table></div></section></div>
+    <section class="card" id="v-requests" hidden><h2>Edit requests</h2><div id="reqBar" class="row bar" hidden><button class="btn line" type="button" id="reqAll"></button><button class="btn" type="button" id="reqOk"></button></div><ul class="list" id="reqs"></ul>
+      <h2 style="margin-top:30px">Change log</h2><p class="soft">The latest 100 changes. The full log is in the Change Log tab of the sheet.</p><div class="scroll"><table id="log"></table></div></section>
+    <div id="v-notices" class="cols" hidden>
+      <section class="card"><h2 id="nHead">New notice</h2><form id="nForm"><label for="nTitle">Title</label><input id="nTitle" maxlength="150" required><label for="nText">Text</label><textarea id="nText" rows="6" maxlength="4000"></textarea>
+        <div class="two"><div><label for="nLink">Link (optional)</label><input id="nLink" type="url" placeholder="https://"></div><div><label for="nUntil">Show until (optional)</label><input id="nUntil" type="date"></div></div>
+        <div id="nForBox" hidden><label for="nFor">Who sees it</label><select id="nFor"></select></div>
+        <label class="check"><input type="checkbox" id="nPin">Mark as important and keep on top</label>
+        <div class="row"><button class="btn" id="nSave">Publish notice</button><button class="btn line" type="button" id="nNew" hidden>Cancel editing</button></div></form></section>
+      <section class="card"><h2>All notices</h2><ul class="list" id="nList"></ul></section></div>
+    <section class="card" id="v-labs" hidden><div class="noprint"><h2>Plan mid-term labs</h2><p class="soft">Seats every student with an approved synopsis, or with late permission. Nothing is published until you confirm.</p>
+      <form id="pForm"><p class="fno">F5 Lab Plan Form</p><label for="pTitle">Event</label><input id="pTitle" value="Mid-term presentation" maxlength="100" required>
+        <div class="two"><div><label for="pDate">Date</label><input id="pDate" type="date" required></div><div><label for="pStart">First session starts</label><input id="pStart" type="time" value="10:00" required></div>
+        <div><label for="pMin">Session length (minutes)</label><input id="pMin" type="number" min="5" max="480" value="120" required></div><div><label for="pGap">Break between sessions (minutes)</label><input id="pGap" type="number" min="0" max="240" value="30" required></div></div>
+        <label for="pOrder">Seat students by</label><select id="pOrder"><option value="number">Enrollment number</option><option value="guide">Internal guide, then enrollment number</option></select>
+        <h3 style="margin-top:22px">Labs and seats</h3><div id="labRows"></div>
+        <div class="row"><button class="btn line" type="button" id="labAdd">Add a lab</button><button class="btn">Preview plan</button></div></form>
+      <form id="pubForm" hidden style="margin-top:26px"><h2>Notice for students</h2><p class="soft">Written for you. Edit it if needed.</p><label for="pubTitle">Title</label><input id="pubTitle" maxlength="150" required><label for="pubText">Text</label><textarea id="pubText" rows="9" maxlength="4000" required></textarea>
+        <label class="check"><input type="checkbox" id="pubMail">Also email each student their lab, seat and time</label>
+        <div class="row"><button class="btn">Publish plan and notice</button></div></form></div>
+      <div id="planBox" hidden style="margin-top:28px"><div class="head"><h2 id="planHead"></h2><span class="soft noprint">To print it: Printed notices > Lab allocation list</span></div><div class="scroll"><table id="plan"></table></div></div></section>
+    <div id="v-synopsis" hidden class="stack">
+      <section class="card" id="synBox"><h2>Synopsis submission</h2><p class="soft">The internal guide, a coordinator or the HoD can approve. One approval is enough for a mid-term seat.</p><p id="sNow"></p>
+        <form id="sForm"><label for="sMode">Students can submit</label><select id="sMode"><option value="Open">On</option><option value="Closed">Off</option><option value="By date">By date and time (opens and closes by itself)</option></select>
+          <div class="two" id="sDates"><div><label for="sFrom">Opens</label><input id="sFrom" type="datetime-local"></div><div><label for="sTo">Closes</label><input id="sTo" type="datetime-local"></div></div>
+          <div class="row"><button class="btn">Save</button><button class="btn line" type="button" id="sMail"></button></div></form></section>
+      <section class="card"><div class="head"><h2 id="sHead"></h2><label class="check" style="margin:0"><input type="checkbox" id="sOnly">Waiting for me only</label></div><div id="synBar" class="row bar" hidden><button class="btn line" type="button" id="synAll"></button><button class="btn" type="button" id="synOk"></button></div><div class="scroll"><table id="syn"></table></div></section></div>
+    <div id="v-attendance" hidden class="stack">
+      <section class="card"><h2>Absence requests</h2><p class="soft">Only the HoD can approve or reject. After approval, give the student a new date below and print a new attendance sheet.</p><div class="row" id="reBox" style="align-items:center"><label for="reMode" style="margin:0">New mid-term date for</label><select id="reMode" style="width:auto;max-width:100%"><option value="HoD approval">only students approved by the HoD</option><option value="All">every absent student</option></select></div><ul class="list" id="absList"></ul></section>
+      <section class="card" id="sigBox"><div class="head"><h2 id="sigHead"></h2><select id="term" aria-label="Exam" style="width:auto"><option value="mid">Mid-term</option><option value="end">End term</option></select></div><p class="soft" id="sigText" style="margin-top:8px"></p>
+        <p class="fno" id="f8" hidden>F8 End-term Form</p>
+        <form id="endForm" class="row" style="align-items:center;margin:0 0 12px" hidden><label for="endDay" style="margin:0">End-term date</label><input id="endDay" type="date" required style="width:auto"><button class="btn line">Save date</button></form>
+        <form id="exmForm" hidden style="margin:0 0 18px"><div class="two"><div><label for="xInt">Internal examiner (optional)</label><input id="xInt" maxlength="150"></div><div><label for="xOut">External examiner, with institute</label><input id="xOut" maxlength="150" placeholder="For example, Dr. A. Das, Gauhati University"></div></div><div class="row"><button class="btn line">Save examiners</button></div></form>
+        <div class="row" style="align-items:center"><select id="sigKind" aria-label="Kind of sheet" style="width:auto;max-width:100%"><option value="both">Attendance and marks on one sheet</option><option value="sign">Attendance sheet</option><option value="blank">Marks foil, empty</option><option value="filled">Marks foil, with saved marks</option></select><select id="sigPick" aria-label="Which date" style="width:auto;max-width:100%"></select><button class="btn" type="button" id="sigPrint">Print sheet</button></div>
+        <div id="exBox" hidden><h3 style="margin-top:22px">Examination certificates</h3><p class="soft" style="margin:2px 0 10px">One page for each student. The internal and external examiners sign it on the exam day.</p><button class="btn line" type="button" id="exPrint">Print examination certificates</button>
+          <h3 style="margin-top:22px">Result sheet</h3><p class="soft" id="resText" style="margin:2px 0 10px"></p><button class="btn line" type="button" id="resPrint">Print result sheet</button></div>
+        <div id="scanBox"><h3 style="margin-top:22px">Signed sheets</h3><p class="soft" style="margin:2px 0 0">After the exam, upload a scan or photo of the signed sheet.</p><ul class="list" id="scanList"></ul></div></section>
+      <section class="card" id="attBox"><div class="head"><h2 id="attHead"></h2><button class="btn line" type="button" id="attAll">Mark the rest as present</button></div><p class="soft" id="attText" style="margin-top:8px"></p><div class="scroll"><table id="att"></table></div></section>
+      <section class="card narrow" id="seatBox"><h2>Give one student a seat</h2><p class="soft">For a late student, or a new date after the HoD has approved an absence. Nobody else is moved, and the student gets an email.</p>
+        <form id="oneForm"><label for="oStu">Student</label><select id="oStu" required></select><label for="oSlot">Session</label><select id="oSlot"></select>
+          <div id="oNew"><div class="two"><div><label for="oLab">Lab</label><input id="oLab" maxlength="60"></div><div><label for="oDay">Date</label><input id="oDay" type="date"></div><div><label for="oStart">Starts</label><input id="oStart" type="time"></div><div><label for="oMin">Length (minutes)</label><input id="oMin" type="number" min="5" max="480" value="60"></div></div></div>
+          <div class="row"><button class="btn">Give seat</button></div></form></section></div>
+    <div id="v-final" hidden class="stack">
+      <section class="card" id="finBox"><h2>Final submission</h2><p class="soft"><span id="zWhat"></span> The certificate needs the internal guide's approval.</p><p id="zNow"></p>
+        <form id="zForm"><label for="zMode">Students can submit</label><select id="zMode"><option value="Open">On</option><option value="Closed">Off</option><option value="By date">By date and time (opens and closes by itself)</option></select>
+          <div class="two" id="zDates"><div><label for="zFrom">Opens</label><input id="zFrom" type="datetime-local"></div><div><label for="zTo">Closes</label><input id="zTo" type="datetime-local"></div></div>
+          <div class="row"><button class="btn">Save</button><button class="btn line" type="button" id="zMail"></button><button class="btn line" type="button" id="xMail"></button><button class="btn line" type="button" id="gMail"></button></div></form>
+        <form id="tForm" style="margin-top:20px"><h3>Turnitin limit</h3><p class="soft" style="margin:2px 0 0">When it is on, the student types the percentage of the certificate. Above the limit the guide sees a warning. The guide still decides.</p>
+          <div class="row" style="align-items:center"><label for="tOn" style="margin:0">Limit</label><select id="tOn" style="width:auto"><option value="Off">Off</option><option value="On">On</option></select><span id="tBox" class="row" style="margin:0;align-items:center"><label for="tMax" style="margin:0">Highest percentage</label><input id="tMax" type="number" min="1" max="100" step="any" style="width:100px"></span><button class="btn line">Save limit</button></div></form>
+        <p class="soft" id="xInfo" style="margin:14px 0 0">The certificate from the external institute may come late. The guide can approve without it and the student uploads it later, but the department certificate waits for it.</p></section>
+      <section class="card"><div class="head"><h2 id="zHead"></h2><label class="check" style="margin:0"><input type="checkbox" id="zOnly">Hide approved</label></div><div id="finBar" class="row bar" hidden><button class="btn line" type="button" id="finAll"></button><button class="btn" type="button" id="finOk"></button><button class="btn" type="button" id="extOk"></button></div><div class="scroll"><table id="fin"></table></div></section></div>
+    <section class="card" id="v-certs" hidden><h2>Certificates</h2><p class="soft"><span id="cWhat"></span> The certificate is the department format. Download and print each one, get the signatures of the internal guide and the HoD, then upload the signed copy. Students can download only the signed copy.</p>
+      <div class="row"><button class="btn" id="cAll"></button><button class="btn line" id="cDown"></button><button class="btn line" id="cUp">Upload many signed copies</button></div><p class="hint">For many at once, each file name must contain the enrollment number, for example <span id="cName"></span>.pdf.</p><div class="scroll"><table id="certs"></table></div></section>
+    <section class="card" id="v-reports" hidden><div class="head"><h2>Reports</h2><div class="row" style="margin:0"><select id="rPick" aria-label="Report" style="width:auto;max-width:100%"><option value="ready">Exam-ready list</option><option value="pending">Not ready yet, with the reason</option><option value="result">Result, with total marks</option><option value="period">Internship period and type</option><option value="guide">Guide-wise list</option><option value="company">Company-wise list</option><option value="count">Male, female and category count</option><option value="info">Student list with gender and category</option><option value="left">Students who left the internship</option><option value="backlog">Repeat (backlog) students</option></select><button class="btn line" id="rPrint">Print</button><button class="btn line" id="rCsv">Download for Excel</button></div></div>
+      <p class="soft" id="rText" style="margin-top:10px"></p><div class="scroll"><table id="rep"></table></div></section>
+    <section class="card" id="v-papers" hidden><h2>Printed notices</h2><p class="soft">Notices of the department on its letterhead, filled from the system. Print, or choose "Save as PDF" in the print window.</p>
+      <label for="papKind">Notice</label><select id="papKind" style="max-width:460px"></select>
+      <div class="two"><div><label for="papDay">Date of the notice</label><input id="papDay" type="date"></div><div id="papByBox"><label for="papBy" id="papByLabel"></label><input id="papBy" type="date"></div><div id="papEndBox" hidden><label for="papEnd">Date of the end-term examination</label><input id="papEnd" type="date"></div></div>
+      <label for="papHead">Heading</label><input id="papHead" maxlength="120"><div id="papBodyBox"><label for="papBody">Text</label><textarea id="papBody" rows="4" maxlength="1500"></textarea></div>
+      <form id="papExam" hidden><h3>Examiners</h3><p class="hint">Names with a comma between them.</p><div id="papLabs"></div><datalist id="papNames"></datalist><div class="row"><button class="btn line">Save examiners</button></div></form>
+      <label class="check"><input type="checkbox" id="papWeb" checked>Also show it to the students on their website</label><p class="hint" id="papWebHint"></p><p class="soft" id="papInfo" style="margin:16px 0 0"></p><div class="row"><button class="btn" type="button" id="papPrint">Print or save as PDF</button></div><p class="hint">A copy of each printed notice is kept in the Drive folder of the year.</p><h3 style="margin-top:26px">Kept copies</h3><ul class="list" id="papList"></ul></section>
+    <div id="v-emails" hidden class="stack">
+      <section class="card"><div class="head"><h2>Emails</h2><button class="btn line" type="button" id="mReload">Refresh</button></div>
+        <div class="counts" id="mCounts"></div><p class="soft" id="mText" style="margin:14px 0 0"></p>
+        <div class="row" style="align-items:center"><button class="btn" type="button" id="mAll">Send all now</button><label for="mGroup" style="margin:0">Lab seats and reminder buttons send</label><select id="mGroup" style="width:auto"><option value="Now">now</option><option value="Next morning">the next morning, after 6 AM</option></select></div>
+        <div class="scroll" style="margin-top:18px"><table id="mails"></table></div></section>
+      <section class="card"><h2>Google Calendar</h2><p class="soft">Closing dates and exams go to Google Calendar with the right people as guests. Each student, guide, coordinator and HoD sees only their own dates.</p>
+        <div class="row" style="align-items:center"><label for="kMode" style="margin:0">Calendar reminders</label><select id="kMode" style="width:auto"><option value="On">On</option><option value="Off">Off</option></select><button class="btn line" type="button" id="kNow">Update now</button></div>
+        <p class="soft" id="kText" style="margin:14px 0 0"></p><div class="scroll" style="margin-top:14px"><table id="kDates"></table></div></section>
+      <section class="card"><h2>Remembered devices</h2><p class="soft">These people can sign in without a code. If a phone or computer is lost, sign the person out here.</p><div class="scroll"><table id="people"></table></div></section></div>
+    <section class="card narrow" id="v-registration" hidden><h2>Registration</h2><p id="regNow"></p>
+      <form id="regForm"><label for="gMode">Student registration</label><select id="gMode"><option value="Open">On</option><option value="Closed">Off</option><option value="By date">By date and time (opens and closes by itself)</option></select>
+        <div class="two" id="gDates"><div><label for="gFrom">Opens</label><input id="gFrom" type="datetime-local"></div><div><label for="gTo">Closes</label><input id="gTo" type="datetime-local"></div></div>
+        <div class="row"><button class="btn">Save</button></div></form></section>
+  </div>
+</div></main>
+<div id="sheets" aria-hidden="true"></div>
+<script>
+const $ = id => document.getElementById(id);
+let toastTime, token = '', D = null, planInput = null, editing = '';
+try { token = sessionStorage.getItem('st') || ''; } catch (e) {}
+const keep = t => { token = t; try { sessionStorage.setItem('st', t); } catch (e) {} };
+/** From an own web address the request goes without any Google account. On the Google page google.script.run is used. */
+const ownLink = String(window.GOOGLE_LINK || '').trim().replace(/[?#].*$/, '').replace(/\/macros\/u\/\d+\//, '/macros/');
+const ask = (name, ...args) => new Promise((ok, bad) =>
+  ownLink && !/^https:.*\/exec$/.test(ownLink) ? bad(new Error('The website is not ready: the link in config.js is missing.')) : ownLink ? fetch(ownLink, { method: 'POST', credentials: 'omit', body: JSON.stringify({ f: name, a: args }) }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(x => 'e' in x ? bad(new Error(x.e)) : ok(x.r)).catch(() => bad(new Error('No answer from the server. Check your internet connection and try again.'))) :
+  google.script.run.withSuccessHandler(ok).withFailureHandler(bad)[name](...args));
+let device = ''; // the key of a remembered device
+try { device = localStorage.getItem('staffDevice') || ''; } catch (e) {}
+const keepDevice = k => { device = k; try { if (k) localStorage.setItem('staffDevice', k); else localStorage.removeItem('staffDevice'); } catch (e) {} };
+/** A remembered device continues by itself when the session has expired, in the same year and programme. */
+async function call(name, ...args) {
+  try { return await ask(name, ...args); } catch (e) {
+    if (!device || !token || args[0] !== token || !/sign in again/i.test(String(e && e.message))) throw e;
+    const r = await ask('portalStaffRemembered', device);
+    if (!r.ok) { keepDevice(''); throw e; }
+    if (D) await ask('portalStaffYear', r.token, D.year, D.programme.code);
+    keep(r.token); args[0] = r.token; return ask(name, ...args);
+  }
+}
+/** For example "Chrome on Android", so a person can recognise the device. */
+const deviceName = () => { const u = navigator.userAgent, f = l => (l.find(x => x[0].test(u)) || [0, ''])[1];
+  return [f([[/Edg/, 'Edge'], [/OPR|Opera/, 'Opera'], [/SamsungBrowser/, 'Samsung Internet'], [/Firefox|FxiOS/, 'Firefox'], [/Chrome|CriOS/, 'Chrome'], [/Safari/, 'Safari']]) || 'Browser', f([[/Android/, 'Android'], [/iPhone|iPad/, 'iPhone or iPad'], [/Windows/, 'Windows'], [/Mac/, 'Mac'], [/Linux|CrOS/, 'Linux']])].filter(Boolean).join(' on '); };
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const errText = e => String(e && e.message || '').replace(/^(\w*Error|Exception): /, '') || 'Something went wrong. Please try again.';
+function download(f) {
+  const a = el('a'), bytes = Uint8Array.from(atob(f.data), c => c.charCodeAt(0)), url = URL.createObjectURL(new Blob([bytes], { type: f.type }));
+  a.href = url; a.download = f.name; a.target = '_self'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+const btn = (text, fn, cls) => { const b = el('button', text, 'btn small ' + (cls || 'line')); b.type = 'button'; b.onclick = fn; return b; };
+const tag = s => el('span', s, 'tag' + (/Pending|Hidden|Returned|^With /.test(s) ? ' wait' : /Rejected|Off$|Not sent/.test(s) ? ' no' : ''));
+function toast(text, bad) { $('toast').textContent = text; $('toast').className = bad ? 'bad' : ''; $('toast').hidden = !text; clearTimeout(toastTime); if (text && !bad && !/…$|open\.$/.test(text)) toastTime = setTimeout(() => $('toast').hidden = true, 6000); }
+function table(id, heads, rows, empty) {
+  const h = el('tr'); h.append(...heads.map(x => el('th', x)));
+  $(id).replaceChildren(h, ...rows.map(r => { const tr = el('tr'); tr.append(...r.map(c => { const td = el('td'); td.append(...[].concat(c === undefined || c === null ? '' : c)); return td; })); return tr; }));
+  if (!rows.length) { const tr = el('tr'), td = el('td', empty, 'soft'); td.colSpan = heads.length; tr.append(td); $(id).append(tr); }
+}
+async function act(done, name, ...args) {
+  toast('Saving…'); document.querySelectorAll('#app button, #app select').forEach(b => b.disabled = true);
+  let ok = false;
+  try { const r = await call(name, token, ...args); if (r && r.students) D = r; toast(done); ok = true; }
+  catch (e) { toast(errText(e), true); if (/sign in again/i.test(errText(e))) signedOut(errText(e)); }
+  document.querySelectorAll('#app button, #app select').forEach(b => b.disabled = false);
+  if (D) { draw(); if (ok && D.mail) loadMail(); } return ok;
+}
+const VIEWS = { todo: 'To do', students: 'Students', registration: 'Registration', letters: 'Department letters', allot: 'Guide allotment', synopsis: 'Synopsis', labs: 'Mid-term labs', attendance: 'Mid-term attendance', final: 'Final submission', certs: 'Certificates', exam: 'End-term attendance', papers: 'Printed notices', notices: 'Website notices', requests: 'Edit requests', reports: 'Reports', emails: 'Emails and calendar' };
+/** The menu, in the order of the work. A number is a phase. */
+const MENU = [['', ['todo', 'students']], [1, ['registration', 'letters']], [2, ['allot']], [3, ['synopsis', 'labs', 'attendance']], [4, ['final', 'certs']], [5, ['exam']], ['Notices', ['papers', 'notices']], ['Records', ['requests', 'reports', 'emails']]];
+/** Two pages are used twice: the students for the guide allotment, and the attendance for both exams. */
+const sectionOf = k => $('v-' + ({ allot: 'students', exam: 'attendance' }[k] || k));
+let view = 'todo';
+/** Sections that this programme does not need are left out. */
+const inSteps = k => { const t = D.steps; return k === 'letters' ? t['Department letter'] : k === 'synopsis' ? t.Synopsis : k === 'labs' ? t['Mid-term'] : k === 'attendance' ? t['Mid-term'] : k === 'exam' ? t['End term'] : k === 'final' ? t['Final submission'] || t['External certificate'] : true; };
+const finalWords = () => 'project report' + (D.steps['Turnitin certificate'] ? ' and Turnitin AI certificate' : ''), clear = () => D.steps['End term'] ? 'Exam-ready' : 'Finished';
+function show(v) { if (v === 'emails' && view !== v) loadMail(); const old = view; view = v; if (old !== v && (v === 'allot' || v === 'students')) { ticks.stu = {}; drawChoosers(); drawStudents(); drawBars(); }
+  if (old !== v && (v === 'exam' || v === 'attendance') && (D.me.lead || D.printing)) { setTerm(); drawAttendance(); } place(); toast(''); openNav(false); drawNav(); }
+/** On a small screen the menu opens with a button. */
+function openNav(on) { $('nav').classList.toggle('open', on); $('navBtn').setAttribute('aria-expanded', on); }
+$('navBtn').onclick = () => openNav(!$('nav').classList.contains('open'));
+const setTerm = () => { $('term').value = view === 'exam' || !D.steps['Mid-term'] ? 'end' : 'mid'; };
+/** The phase that a section belongs to. It opens when the notice of the phase is printed. */
+const VIEW_PHASE = { students: [1], letters: [1], registration: [1], allot: [2], synopsis: [3], labs: [3], attendance: [3], final: [4], certs: [4], exam: [5] };
+const phaseOf = n => D.phases.find(p => p.n === n), phaseOn = n => !phaseOf(n) || phaseOf(n).on;
+const lockOf = k => { const l = (k === 'papers' && !D.me.lead ? [3] : VIEW_PHASE[k] || []).map(phaseOf).filter(Boolean); return l.length && l.every(p => !p.on) ? l[0] : null; };
+function place() { const p = lockOf(view); Object.keys(VIEWS).forEach(k => sectionOf(k).hidden = true); sectionOf(view).hidden = !!p; $('warn').hidden = view !== 'todo' || !(D.warnings || []).length; $('phaseBox').hidden = view !== 'todo' || !D.phaseRule || !D.me.lead;
+  $('lockBox').hidden = !p; if (!p) return; $('lockHead').textContent = VIEWS[view] + ': phase ' + p.n + ' has not started'; $('lockText').textContent = p.notice ? 'Phase ' + p.n + ' (' + p.name + ') starts when the "' + p.notice + '" is printed.' + (D.me.lead ? '' : ' The coordinator or the HoD prints it.') : 'Phase ' + p.n + ' starts by itself after the phase before it.'; const next = nextNotice(); if (next && next.n < p.n) $('lockText').textContent += ' Phase ' + next.n + ' comes first.'; $('lockGo').hidden = !D.me.lead || !next; $('lockGo').textContent = next ? 'Go to the ' + next.notice : ''; $('lockGo').onclick = () => openPaper(next.notice); }
+/** The next notice that can be printed to start a phase. */
+const nextNotice = () => { const i = D.phases.findIndex(p => !p.on); return i >= 0 && D.phases[i].notice ? D.phases[i] : null; };
+function openPaper(name) { const k = Object.keys(PAPERS).find(x => PAPERS[x].name === name); $('papKind').value = k; show('papers'); drawPapers(); scrollTo(0, 0); }
+function drawPhases() {  const next = nextNotice();
+  $('phases').replaceChildren(...D.phases.map(p => { const li = el('li'), t = tag(p.on ? 'Active' : 'Not started'); t.style.margin = 0; if (!p.on) t.className = 'tag wait'; li.append(el('b', 'Phase ' + p.n + ': ' + p.name), t, el('span', p.on ? p.since ? 'Notice printed on ' + p.since : p.n === 2 ? 'The first internship is approved' : '' : p.notice ? 'Starts with the ' + p.notice : p.n === 2 ? 'Starts when the first internship is approved' : 'Starts by itself', 'soft')); if (next === p) li.append(btn('Print the notice', () => openPaper(p.notice), 'go')); return li; })); }
+const PHASE_SHORT = { 1: 'Registration', 2: 'Guides', 3: 'Mid-term', 4: 'Final work', 5: 'End term' };
+const noGuide = () => D.me.lead ? D.students.filter(s => s.decision === 'Approved' && !s.guide) : [];
+function drawNav() {
+  const waiting = D.requests ? D.requests.filter(q => q.status === 'Pending').length : 0;
+  const syn = D.students.filter(s => s.canSynopsis).length;
+  const away = D.me.hod ? D.students.filter(s => s.absence && s.absence.status === 'Pending').length : 0;
+  const review = D.students.filter(s => s.mine && s.final && s.final.status === 'Pending').length;
+  const M = D.me, may = k => inSteps(k) && (M.coordinator || k === 'todo' || (k === 'students' && (M.decides || D.myGuide)) || (k === 'letters' && M.desk) || (k === 'allot' && M.lead) || ((k === 'attendance' || k === 'papers') && D.printing) || ((k === 'synopsis' || k === 'final') && (M.hod || D.myGuide)) || (/^(attendance|exam|reports|papers)$/.test(k) && M.hod));
+  const count = { students: M.decides ? waitingStu().length : 0, letters: checksLetters() ? lettersIn('Pending').length : 0, allot: noGuide().length, requests: waiting, final: review, synopsis: syn, attendance: away, emails: D.mail ? D.mail.failed + D.mail.check : 0 };
+  const item = (k, tagged) => { const b = el('button', VIEWS[k]), lock = lockOf(k); if (lock) { b.className = 'off'; if (tagged) b.append(el('em', 'Phase ' + lock.n)); } else if (count[k]) b.append(el('i', String(count[k]), 'dot')); if (k === view) b.setAttribute('aria-current', 'page'); b.onclick = () => show(k); return b; };
+  $('nav').replaceChildren(...MENU.flatMap(([g, keys]) => { const list = keys.filter(may); if (!list.length) return []; if (!M.lead || !g) return list.map(k => item(k, true)); // only the coordinator and the HoD have enough pages for headings
+    const p = typeof g === 'number' && phaseOf(g), h = el('h3', p ? 'Phase ' + g + ': ' + PHASE_SHORT[g] : g); if (p && !p.on) h.append(el('em', 'Locked')); return [h, ...list.map(k => item(k))]; }));
+  $('navBtn').textContent = 'Menu: ' + VIEWS[view];
+}
+async function getFile(name, id, kind) { toast('Preparing the file…'); try { download(await call(name, token, id, kind)); toast(''); } catch (e) { toast(errText(e), true); } }
+/* ----- Many at once: ticked rows of a table ----- */
+const ticks = { stu: {}, syn: {}, fin: {}, reqs: {} };
+/** A tick box in front of a row. It stays ticked while the page is drawn again. */
+function tick(where, s, name) { const i = el('input'); i.type = 'checkbox'; i.className = 'tick'; i.checked = !!ticks[where][s]; i.setAttribute('aria-label', 'Select ' + name); i.onchange = () => { if (i.checked) ticks[where][s] = true; else delete ticks[where][s]; drawBars(); }; return i; }
+const ticked = (where, list) => list.filter(s => ticks[where][s.id]);
+function tickAll(where, list) { const all = list.length && list.every(s => ticks[where][s.id]); ticks[where] = {}; if (!all) list.forEach(s => ticks[where][s.id] = true); draw(); }
+/** Sends the ticked rows together, and goes on until all are done. */
+async function many(what, where, rows, word) {
+  let left = rows, done = 0; const bad = [];
+  toast('Saving ' + rows.length + '. Keep this page open…'); document.querySelectorAll('#app button, #app select').forEach(b => b.disabled = true);
+  try { while (left.length) { const now = left.slice(0, 25); const r = await call('portalStaffMany', token, what, now); D = r; done += r.many.done; bad.push(...r.many.bad); left = r.many.rest.concat(left.slice(25)); if (left.length) toast(done + ' of ' + rows.length + ' done. Keep this page open…'); } if (where) ticks[where] = {}; } catch (e) { bad.push(errText(e)); }
+  document.querySelectorAll('#app button, #app select').forEach(b => b.disabled = false); draw(); toast(done + ' ' + word + '.' + (bad.length ? ' Not done: ' + bad.join(' ') : ''), !!bad.length); if (D.mail) loadMail(); }
+const waitingStu = () => D.students.filter(s => s.decision === 'Pending' && !s.letterStage), waitingSyn = () => D.students.filter(s => s.canSynopsis), waitingFin = () => D.students.filter(s => s.mine && s.final && s.final.status === 'Pending' && !s.certificate), waitingExt = () => D.students.filter(s => s.external === 'Pending' && (s.mine || D.me.lead));
+const stuTicks = () => view === 'allot' ? noGuide() : waitingStu();
+/** The buttons above each table show how many rows are ticked. */
+function drawBars() {
+  const set = (id, text, n) => { $(id).textContent = text + ' (' + n + ')'; $(id).disabled = !n; }, S = ticked('stu', D.students);
+  $('stuBar').hidden = !D.me.decides || D.past; set('stuAll', view === 'allot' ? 'Tick all without a guide' : 'Tick all waiting', stuTicks().length); $('stuOk').hidden = view === 'allot'; set('stuOk', 'Approve ticked', ticked('stu', waitingStu()).length); $('stuGuideBox').hidden = view !== 'allot'; $('stuGive').textContent = 'Allot to ticked (' + S.filter(s => s.decision === 'Approved').length + ')'; $('stuGive').disabled = !S.some(s => s.decision === 'Approved') || !$('stuGuide').value;
+  $('synBar').hidden = !waitingSyn().length; set('synAll', 'Tick all waiting', waitingSyn().length); set('synOk', 'Approve ticked', ticked('syn', waitingSyn()).length);
+  const f = [...new Set(waitingFin().concat(waitingExt()))]; $('finBar').hidden = !f.length; set('finAll', 'Tick all waiting', f.length); $('finOk').hidden = !waitingFin().length; set('finOk', 'Approve ticked submissions', ticked('fin', waitingFin()).length); $('extOk').hidden = !waitingExt().length; set('extOk', 'Accept ticked external certificates', ticked('fin', waitingExt()).length);
+  const q = (D.requests || []).filter(x => x.status === 'Pending'); $('reqBar').hidden = !q.length; set('reqAll', 'Tick all waiting', q.length); set('reqOk', 'Approve ticked', ticked('reqs', q).length);
+}
+const names = l => l.slice(0, 15).map(s => s.name).join(', ') + (l.length > 15 ? ' and ' + (l.length - 15) + ' more' : '');
+const cell = (main, small) => [document.createTextNode(main || ''), el('small', small)];
+
+function draw() {
+  const boss = D.me.coordinator;
+  $('login').hidden = true; $('app').hidden = false; $('out').hidden = false;
+  if (D.logo && !$('logo').src) { const g = $('logo'); g.onload = () => g.hidden = false; g.src = D.logo; }
+  $('dept').textContent = 'Internship Management System, ' + D.department + '.'; $('title').textContent = D.programme.code + ' internship ' + D.year; $('lead').textContent = 'Signed in as ' + D.me.name + (/^(coordinator|hod)$/i.test(D.me.name) ? '' : ', ' + [boss && 'coordinator', D.me.hod && 'HoD', D.me.committee && 'committee', D.me.office && 'office staff', !D.me.decides && D.myGuide && 'internal guide'].filter(Boolean).join(' and '));
+  drawNav(); drawMail(); drawTodo(); drawChoosers(); drawStudents(); drawLetters(); drawPapers(); drawSynopsis(); drawFinal(); drawPhases();
+  if (!inSteps(view)) show('todo'); else place();
+  $('progBox').hidden = D.programmes.length < 2; $('progPick').replaceChildren(...D.programmes.map(p => { const o = el('option', p.code + (p.waiting ? ' (' + p.waiting + ' waiting)' : '')); o.value = p.code; return o; })); $('progPick').value = D.programme.code; $('yearBox').hidden = D.years.length < 2;
+  $('nForBox').hidden = D.programmes.length < 2; const who = $('nFor').value; $('nFor').replaceChildren(...[['', 'Everyone']].concat(D.programmes.map(p => [p.code, 'Only ' + p.code + ' students'])).map(o => { const x = el('option', o[1]); x.value = o[0]; return x; })); $('nFor').value = who;
+  $('zWhat').textContent = !D.steps['Final submission'] ? 'This programme has no final submission.' : finalWords().replace(/^p/, 'P') + (D.steps['End term'] ? ', before the exam.' : '.'); $('zForm').hidden = false; $('xInfo').hidden = !D.steps['External certificate'];
+  $('cWhat').textContent = 'A student is ready after ' + (D.steps['Final submission'] ? 'the internal guide approves the final submission' : 'the synopsis and other steps are finished') + (D.steps['External certificate'] ? ' and the external certificate is accepted.' : '.'); $('cName').textContent = D.programme.example || 'the number';
+  const T = { mid: 'Mid-term', end: 'End term' }; [...$('term').options].forEach(o => { o.disabled = o.hidden = !D.steps[T[o.value]] || !phaseOn(o.value === 'mid' ? 3 : 5); }); setTerm(); $('term').hidden = true; 
+  $('yearBar').hidden = D.years.length < 2 && D.programmes.length < 2; $('yearPick').replaceChildren(...D.years.map(y => el('option', y))); $('yearPick').value = D.year; $('yearNote').hidden = !D.past;
+  drawBars(); if (D.me.hod || boss) { drawAttendance(); drawReport(); } else if (D.printing) drawAttendance(); const w = D.warnings || []; $('warnList').replaceChildren(...w.map(t => el('li', t))); if (!boss) return;
+
+  $('reqs').replaceChildren(...(D.requests.length ? D.requests.map(q => { const li = el('li'), h = el('h3', q.name + ' (' + q.student + ')'); if (q.status === 'Pending') h.prepend(tick('reqs', q.id, q.name)); h.append(tag(q.status));
+    const p = el('p', q.field + '\nFrom: ' + (q.from || 'blank') + '\nTo: ' + q.to + '\nReason: ' + q.reason + (q.remark ? '\nRemark: ' + q.remark : '') + (q.by ? '\nDecided by: ' + q.by : '')); p.style.margin = '4px 0 0'; li.append(h, el('time', q.on), p);
+    if (q.letter) { const w = el('div', '', 'row'); w.append(btn('New acceptance letter', () => getFile('portalStaffRequestLetter', q.id))); li.append(w); }
+    const full = q.seats && q.seats.limit !== null && q.seats.now >= q.seats.limit;
+    if (q.seats) { const n = el('p', q.to + ' has ' + q.seats.now + (q.seats.now === 1 ? ' student' : ' students') + (q.seats.limit === null ? '.' : ', limit ' + q.seats.limit + '.') + (full ? ' This change goes over the limit.' : '')); n.style.margin = '8px 0 0'; if (full) n.style.color = 'var(--bad)'; li.append(n); }
+    if (q.status === 'Pending') { const i = el('input'), w = el('div', '', 'row'); i.placeholder = 'Remark (needed to reject)'; i.setAttribute('aria-label', 'Remark for ' + q.name); i.maxLength = 300; i.style.marginTop = '12px';
+      w.append(btn('Approve change', () => (!full || confirm(q.to + ' is already at the limit. Approve anyway?')) && act('Change approved and logged.', 'portalStaffRequest', q.id, true, i.value), 'go'), btn('Reject', () => act('Request rejected.', 'portalStaffRequest', q.id, false, i.value))); li.append(i, w); }
+    return li; }) : [el('li', 'No edit requests this year.', 'soft')]));
+  table('log', ['When', 'Student', 'Field', 'Old value', 'New value', 'Changed by'], D.log.map(l => [l.time, l.id, l.field, l.from || 'blank', l.to || 'blank', cell(l.by, l.source)]), 'No changes yet.');
+
+  $('nList').replaceChildren(...(D.notices.length ? D.notices.map(n => { const li = el('li'), h = el('h3', n.title), w = el('div', '', 'row'); h.append(tag(n.published ? 'Published' : 'Hidden')); if (n.programme) h.append(tag(n.programme));
+    const p = el('p', n.text.length > 160 ? n.text.slice(0, 160) + '…' : n.text); p.style.margin = '4px 0 0'; li.append(h, el('time', n.posted + (n.until ? ', shown until ' + n.until : '') + (n.pinned ? ', important' : '')), p);
+    w.append(btn('Edit', () => editNotice(n)), btn(n.published ? 'Hide' : 'Publish again', () => act(n.published ? 'Notice hidden.' : 'Notice published.', 'portalStaffNotice', { ...n, published: !n.published }))); li.append(w); return li; }) : [el('li', 'No notices yet.', 'soft')]));
+
+  if (!$('labRows').children.length) (D.labs.length ? D.labs : [{ name: '', seats: '' }]).forEach(addLab);
+  if ($('pubForm').hidden) drawPlan(D.plan, D.plan.length ? D.plan[0].event + ' on ' + D.plan[0].date + ' (published)' : '');
+
+  const ready = D.students.filter(canIssue), have = D.students.filter(s => s.certificate);
+  $('cAll').textContent = ready.length ? 'Generate ' + ready.length + (ready.length === 1 ? ' certificate' : ' certificates') : 'No student is ready'; $('cAll').disabled = !ready.length; const sign = have.filter(s => !s.signed && !s.certificateOld).length; $('cDown').textContent = 'Download all to sign (' + sign + ')'; $('cDown').disabled = !sign; $('cUp').disabled = !have.length;
+  table('certs', ['Student', 'Certificate no.', ''], ready.map(s => [cell(s.name, s.id), 'Ready', btn('Generate', () => issue([s]))]).concat(have.map(s => { const w = el('div', '', 'row'); w.style.margin = 0;
+    w.append(btn(s.signed ? 'Signed copy' : 'Download to sign', () => getFile('portalStaffCertificateFile', s.certificate, s.signed ? 'signed' : '')), btn(s.signed ? 'Replace signed copy' : 'Upload signed copy', () => pickSigned(s), s.signed ? '' : 'go'), btn('Cancel', () => { const why = prompt('Why is this certificate cancelled?'); if (why) act('Certificate cancelled.', 'portalStaffCancelCertificate', s.certificate, why); })); return [cell(s.name, s.id), [document.createTextNode(s.certificate), tag(s.signed ? 'Signed' : 'Pending signature'), s.certificateOld ? el('small', 'The name or organisation changed after this was made. Cancel it and make a new one.') : ''], w]; })), 'No student is ready. They need the guide\'s approval and an accepted external certificate.');
+
+  const g = D.registration; $('regNow').replaceChildren('Right now: ', tag(g.open ? 'On' : 'Off')); $('gMode').value = /date/i.test(g.mode) ? 'By date' : /open/i.test(g.mode) ? 'Open' : 'Closed';
+  $('gFrom').value = g.opens; $('gTo').value = g.closes; $('gMode').onchange();
+}
+const canIssue = s => s.decision === 'Approved' && s.guide && (D.steps['Final submission'] ? s.final && s.final.status === 'Approved' : !s.stage) && (!D.steps['External certificate'] || s.external === 'Accepted' || s.externalAllowed) && !s.certificate;
+
+/** Students who may get a new mid-term date under the rule in force. */
+const newDate = s => D.steps['Mid-term'] && ((s.absence && s.absence.status === 'Approved') || (D.reappearAll && s.attendance === 'Absent'));
+function drawTodo() {
+  const S = D.students, c = f => S.filter(f).length, ok = s => s.decision === 'Approved', L = D.me.lead, B = D.me.coordinator, one = (n, a, b) => n === 1 ? a : b, items = [
+    [checksLetters() && lettersIn('Pending').length, 'letters', 'Check department letters', () => 'Organisation, address and letter number.'],
+    [checksLetters() && freshNames().length, 'letters', 'Check new organisation names', () => 'They look like a name that is already in the list.'],
+    [L && D.steps['Department letter'] && D.acceptBy.late && D.desk.filter(s => s.letterStage).length, 'letters', 'Late: no acceptance letter', () => 'The last date was ' + D.acceptBy.text + '. Remind them, or allow without.'],
+    [D.me.decides && c(s => s.decision === 'Pending' && !s.letterStage), 'students', 'Decide internship requests', n => one(n, 'A student is', 'Students are') + ' waiting for approval.'],
+    [D.room && D.room.open && (D.choosers || []).length, 'students', 'Accept students who chose you', () => 'They have no internal guide yet.'],
+    [L && c(s => ok(s) && !s.guide), 'allot', 'Give an internal guide', n => one(n, 'An approved student has', 'Approved students have') + ' no guide.'],
+    [c(s => s.canSynopsis), 'synopsis', 'Check synopses', () => 'Needed before the mid-term.'],
+    [B && D.requests.filter(q => q.status === 'Pending').length, 'requests', 'Decide edit requests', () => 'Students asked to change their record.'],
+    [D.me.hod && c(s => s.absence && s.absence.status === 'Pending'), 'attendance', 'Decide mid-term absences', () => 'A document is attached to each one.'],
+    [L && c(newDate), 'attendance', 'Give a new mid-term date', () => D.reappearAll ? 'These students were absent.' : 'The HoD approved the absence.'],
+    [c(s => s.mine && s.final && s.final.status === 'Pending'), 'final', 'Check final submissions', () => 'Only you can approve these.'],
+    [c(s => s.external === 'Pending' && (s.mine || L)), 'final', 'Check external certificates', () => 'Accept or return each one.'],
+    [B && c(canIssue), 'certs', 'Generate certificates', () => 'These students are ready.'],
+    [B && c(s => s.certificate && !s.signed), 'certs', 'Sign and upload certificates', () => 'Students can download only the signed copy.'],
+    [B && D.mail && D.mail.failed + D.mail.check, 'emails', 'Check emails that did not go', () => 'Correct the address, send again or cancel.']].filter(x => x[0]);
+  $('whereBox').hidden = !D.me.decides && !D.myGuide;
+  $('todoHead').textContent = items.length ? 'Waiting for you' : 'Nothing is waiting for you';
+  $('todo').replaceChildren(...(items.length ? items.map(([n, v, t, d]) => { const li = el('li'), b = el('button'), w = el('div'); b.type = 'button'; w.append(el('b', t), el('span', d(n))); b.append(el('strong', String(n)), w, el('span', VIEWS[v])); b.onclick = () => { show(v); scrollTo(0, 0); }; li.append(b); return li; }) : [el('li', 'New work will appear here.', 'soft')]));
+  const live = S.filter(s => s.decision !== 'Rejected'), steps = [['Department letter', 'Department letter'], ['Committee', 'Committee'], ['Internal guide', 'Internal guide'], ['Synopsis', 'Synopsis'], ['Mid-term', 'Mid-term'], ['Final submission', 'Final submission'], ['External certificate', 'External certificate']].filter(([n]) => D.steps[n] !== false).map(([n, k]) => [n, live.filter(s => (s.stage || '').startsWith(k)).length]).concat([[clear(), live.filter(s => !s.stage).length]]), top = Math.max(1, ...steps.map(x => x[1]));
+  $('where').replaceChildren(...steps.map(([n, v]) => { const r = el('div', '', 'flowbar' + (n === clear() ? ' end' : '')), t = el('div'), i = el('i'); i.style.width = 100 * v / top + '%'; if (!v) i.style.visibility = 'hidden'; t.append(i); r.append(el('span', n), t, el('b', String(v))); return r; }));
+}
+/* Many approvals and guides. CSV: enrollment number and internal guide. */
+$('stuAll').onclick = () => tickAll('stu', stuTicks()); $('synAll').onclick = () => tickAll('syn', waitingSyn()); $('finAll').onclick = () => tickAll('fin', [...new Set(waitingFin().concat(waitingExt()))]); $('reqAll').onclick = () => tickAll('reqs', D.requests.filter(q => q.status === 'Pending'));
+$('stuOk').onclick = () => { const l = ticked('stu', waitingStu()); if (confirm('Approve the internship of ' + l.length + ' students?\n\n' + names(l))) many('internship', 'stu', l.map(s => ({ id: s.id, name: s.name })), 'approved'); };
+$('synOk').onclick = () => { const l = ticked('syn', waitingSyn()); if (confirm('Approve ' + l.length + ' synopses?\n\n' + names(l))) many('synopsis', 'syn', l.map(s => ({ id: s.id, name: s.name, version: s.synopsis.version })), 'approved'); };
+$('finOk').onclick = () => { const l = ticked('fin', waitingFin()), over = l.filter(s => overLimit(s.final)); if (confirm((over.length ? 'WARNING: Turnitin is above ' + D.turnitin + '% for ' + names(over) + '.\n\n' : '') + 'Approve the final submission of ' + l.length + ' students?\n\n' + names(l))) many('final', 'fin', l.map(s => ({ id: s.id, name: s.name, version: s.final.version })), 'approved'); };
+$('extOk').onclick = () => { const l = ticked('fin', waitingExt()); if (confirm('Accept the external certificate of ' + l.length + ' students?\n\n' + names(l))) many('external', 'fin', l.map(s => ({ id: s.id, name: s.name })), 'accepted'); };
+$('reqOk').onclick = () => { const l = ticked('reqs', D.requests.filter(q => q.status === 'Pending')); if (confirm('Approve ' + l.length + ' edit requests?\n\n' + l.map(q => q.name + ', ' + q.field + ': ' + q.to).join('\n'))) many('request', 'reqs', l.map(q => ({ id: q.id, name: q.name })), 'approved'); };
+$('stuGuide').onchange = () => drawBars();
+$('stuGive').onclick = () => giveGuides(ticked('stu', D.students).filter(s => s.decision === 'Approved').map(s => ({ s, guide: $('stuGuide').value })), []);
+/** Shows what will change and which guides go over the limit, then saves. rows: [{ s, guide }] */
+function giveGuides(rows, skip) {
+  const l = rows.filter(x => x.s.guide !== x.guide), change = l.filter(x => x.s.guide), now = {}; if (!l.length) return toast('Nothing to change.' + (skip.length ? ' Not used: ' + skip.join('; ') : ''), true);
+  D.students.forEach(s => { const x = l.find(y => y.s === s), g = x ? x.guide : s.guide; if (g) now[g] = (now[g] || 0) + 1; }); const over = Object.keys(now).filter(g => D.seats[g] && now[g] > D.seats[g].limit && l.some(x => x.guide === g)).map(g => g + ' (' + now[g] + ' of ' + D.seats[g].limit + ')');
+  let why = ''; if (change.length) { why = (prompt(change.length + ' of these students already have a guide. Why are they changed? The reason is saved in the change log.') || '').trim(); if (!why) return; }
+  if (!confirm('Give guides to ' + l.length + ' students?\n\n' + l.slice(0, 20).map(x => x.s.name + '  →  ' + x.guide).join('\n') + (l.length > 20 ? '\nand ' + (l.length - 20) + ' more' : '') + (over.length ? '\n\nOver the limit: ' + over.join(', ') : '') + (skip.length ? '\n\nNot used: ' + skip.join('; ') : '') + '\n\nThe students and guides are told by email.')) return;
+  many('guide', 'stu', l.map(x => ({ id: x.s.id, name: x.s.name, guide: x.guide, reason: x.s.guide ? why : '' })), 'saved'); }
+const csvCell = c => '"' + String(c === undefined || c === null ? '' : c).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"';
+$('csvDown').onclick = () => { const l = D.students.filter(s => s.decision === 'Approved').sort((a, b) => a.id.localeCompare(b.id)); if (!l.length) return toast('No student is approved yet.', true);
+  download({ name: D.programme.code + ' guide list ' + D.year + '.csv', type: 'text/csv', data: btoa(unescape(encodeURIComponent('\ufeff' + [['Enrollment no.', 'Name', 'Organisation', 'Internal guide']].concat(l.map(s => [s.id, s.name, s.company, s.guide])).map(r => r.map(csvCell).join(',')).join('\r\n')))) }); };
+/** Reads a CSV file with commas, semicolons or tabs, and quotes. */
+function readCsv(t) {
+  t = t.replace(/^\ufeff/, ''); const first = t.split(/\r?\n/)[0], sep = [',', ';', '\t'].sort((a, b) => first.split(b).length - first.split(a).length)[0], rows = [[]]; let v = '', q = false;
+  for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"' && t[i + 1] === '"') { v += '"'; i++; } else if (c === '"') q = false; else v += c; } else if (c === '"') q = true; else if (c === sep) { rows[rows.length - 1].push(v); v = ''; } else if (c === '\n') { rows[rows.length - 1].push(v); v = ''; rows.push([]); } else if (c !== '\r') v += c; }
+  rows[rows.length - 1].push(v); return rows.map(r => r.map(x => x.trim())).filter(r => r.some(Boolean)); }
+const plainName = n => n.toLowerCase().replace(/\b(dr|mr|mrs|ms|prof)\b\.?/g, '').replace(/[^a-z]/g, '');
+$('csvUp').onclick = () => { const i = el('input'); i.type = 'file'; i.accept = '.csv,text/csv'; i.onchange = async () => { const f = i.files[0]; if (!f) return; if (!/\.csv$/i.test(f.name)) return toast('Choose a CSV file. In Excel: File > Save As > CSV.', true);
+  const rows = readCsv(await f.text()), h = (rows[0] || []).map(x => x.toLowerCase()), a = h.findIndex(x => /enrol/.test(x)), b = h.findIndex(x => /guide/.test(x)); if (a < 0 || b < 0) return toast('The first row must have the headings "Enrollment no." and "Internal guide".', true);
+  const list = [], skip = [], seen = {}; rows.slice(1).forEach(r => { const id = String(r[a] || '').replace(/\s+/g, '').toUpperCase(), g = r[b] || ''; if (!id || !g) return; const s = D.students.find(x => x.id === id), guide = D.guides.find(x => x === g) || D.guides.find(x => plainName(x) === plainName(g));
+    if (!s) skip.push(id + ' is not in the list'); else if (seen[id]) skip.push(id + ' is written twice'); else if (s.guide === g) return; else if (s.decision !== 'Approved') skip.push(s.name + ' is not approved'); else if (!guide) skip.push(s.name + ': no active guide "' + g + '"'); else { seen[id] = 1; list.push({ s, guide }); } });
+  giveGuides(list, skip); }; i.click(); };
+function drawStudents() {
+  { const v = $('stuGuide').value, l = D.guides || []; $('stuGuide').replaceChildren(...[['', 'Choose a guide…']].concat(l.map(g => [g, g + (D.seats[g] ? ' (' + D.seats[g].now + ' of ' + D.seats[g].limit + ')' : '')])).map(x => { const o = el('option', x[1]); o.value = x[0]; return o; })); $('stuGuide').value = l.includes(v) ? v : ''; }
+  const boss = D.me.coordinator, f = $('find').value.toLowerCase();
+  const allot = view === 'allot', list = D.students.filter(s => (!allot || s.decision === 'Approved') && (s.name + s.id + s.guide + s.company).toLowerCase().includes(f)); if (allot) list.sort((a, b) => !!a.guide - !!b.guide);
+  $('stuHead').textContent = allot ? 'Guide allotment: ' + noGuide().length + ' of ' + list.length + ' have no guide' : (D.me.decides ? 'Students' : 'Your students') + ' (' + list.length + ')'; $('stuHint').hidden = !allot;
+  table('stu', ['Student', 'Organisation', 'Guide', 'Committee', 'Final submission', 'Acceptance letter'], list.map(s => {
+    let dec = s.decision; if (D.me.decides) { dec = el('select'); dec.setAttribute('aria-label', 'Committee decision for ' + s.name); ['Pending', 'Approved', 'Rejected'].forEach(o => dec.append(el('option', o))); dec.value = s.decision;
+      dec.onchange = () => { let why = ''; if (dec.value === 'Rejected') { why = prompt('Why is the request of ' + s.name + ' rejected? The student will see this.'); if (!why) { dec.value = s.decision; return; } }
+        act('Decision saved for ' + s.name + '.', 'portalStaffDecision', s.id, dec.value, why); }; }
+    let gd = s.guide || 'Not allotted'; if (D.me.lead && s.decision === 'Approved') { gd = el('select'); gd.setAttribute('aria-label', 'Internal guide of ' + s.name); const none = el('option', 'Not allotted'); none.value = ''; gd.append(none, ...D.guides.concat(s.guide && !D.guides.includes(s.guide) ? s.guide : []).map(x => { const q = D.seats[x], o = el('option', x + (q ? ' (' + q.now + ' of ' + q.limit + ')' : '')); o.value = x; return o; })); gd.value = s.guide;
+      gd.onchange = () => { const q = D.seats[gd.value]; let why = ''; if (gd.value && s.guide) { why = prompt('Why is the guide of ' + s.name + ' changed from ' + s.guide + ' to ' + gd.value + '? The reason is saved in the change log.' + (q && q.now >= q.limit ? ' ' + gd.value + ' is already at the limit of ' + q.limit + ' students.' : '')); why = (why || '').trim(); if (!why) { gd.value = s.guide; return; } }
+        if (gd.value && (why || confirm((q && q.now >= q.limit ? gd.value + ' is already at the limit of ' + q.limit + ' students.\n\n' : '') + 'Make ' + gd.value + ' the internal guide of ' + s.name + '? They will be told by email.'))) act('Guide saved for ' + s.name + '.', 'portalStaffGuide', s.id, gd.value, why); else gd.value = s.guide; }; }
+    const name = cell(s.name, s.id + (s.check ? '. Check: ' + s.check : '')); if (!D.past && D.me.decides && (D.me.lead || (s.decision === 'Pending' && !s.letterStage))) name.unshift(tick('stu', s.id, s.name));
+    return [name.concat(D.past ? [] : rowBtns(s)), cell(s.company, s.domain), gd, dec, s.signed ? tag('Certificate given') : s.certificate ? tag('Certificate made') : s.final ? tag(s.final.status) : 'Not sent', s.letter ? btn('Download', () => getFile('portalStaffLetter', s.id)) : s.letterAllowed ? 'Allowed without' : 'Not yet'];
+  }), 'No students found.');
+  const out = (D.left || []).filter(s => (s.name + s.id + s.guide + s.company).toLowerCase().includes(f)); $('goneBox').hidden = !out.length; $('goneHead').textContent = 'Students who left (' + out.length + ')';
+  table('gone', ['Student', 'Organisation', 'Left on', 'Phase', 'Reason'], out.map(s => [cell(s.name, s.id), cell(s.company, s.guide), s.left.on, s.left.phase, s.left.reason]), '');
+}
+$('find').oninput = drawStudents;
+/** Correction of the email, the enrollment number or the programme of one student. */
+let fixing = null;
+/** Under the name: opens the correction (coordinator), or "left the internship" (HoD). */
+function rowBtns(s) {
+  if (s.left) return [el('span', 'Left on ' + s.left.on, 'tag no')]; if (!D.me.lead) return [];
+  const canLeave = mayLeave(s); if (!D.me.coordinator && !canLeave) return [];
+  const b = btn('Change', () => D.me.coordinator ? openFix(s) : openLeft(s)); b.style.marginTop = '8px'; b.setAttribute('aria-label', 'Change the record of ' + s.name); return [b]; }
+const mayLeave = s => s.decision !== 'Rejected' && s.endAttendance !== 'Present';
+let leaving = null;
+function openLeft(s) { leaving = s; const t = new Date(), d = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); $('fixForm').hidden = true; $('leftHead').textContent = s.name + ' (' + s.id + ') left the internship'; $('leftDay').max = $('leftDay').value = d; $('leftWhy').value = '';
+  $('leftInfo').textContent = (s.stage ? 'The name is removed from all lists' + (s.guide ? ', the guide is told, and the place becomes free' : '') + '. All records and files are kept.' : 'The student has finished every step before the end term. The name stays on the marks foil and the result sheet, marked Absent.') + ' The student cannot come back this year.'; $('leftForm').hidden = false; $('leftForm').scrollIntoView({ block: 'center' }); $('leftWhy').focus(); }
+$('fixLeft').onclick = () => openLeft(fixing);
+$('leftNo').onclick = () => { $('leftForm').hidden = true; };
+$('leftForm').onsubmit = async e => { e.preventDefault(); const s = leaving; if (!confirm('Mark ' + s.name + ' (' + s.id + ') as having left the internship?\n\nThis cannot be taken back on the website.')) return; if (await act(s.name + ' is marked as having left.', 'portalStaffWithdraw', s.id, $('leftDay').value, $('leftWhy').value)) $('leftForm').hidden = true; };
+function openFix(s) { fixing = s; $('fixLeft').hidden = !mayLeave(s); $('leftForm').hidden = true; $('fixHead').textContent = 'Correct ' + s.name + ' (' + s.id + ')'; $('fixMail').value = s.email; $('fixNo').value = s.id; $('fixWhy').value = ''; $('fixProg').replaceChildren(...[...new Set([D.programme.code].concat(D.choices))].map(c => el('option', c))); $('fixProg').value = D.programme.code; $('fixProgBox').hidden = $('fixProg').options.length < 2; $('fixForm').hidden = false; $('fixForm').scrollIntoView({ block: 'center' }); $('fixMail').focus(); }
+$('fixNoSave').onclick = () => { $('fixForm').hidden = true; };
+$('fixForm').onsubmit = async e => { e.preventDefault(); const s = fixing, no = $('fixNo').value.trim().toUpperCase(), p = $('fixProg').value, list = [[s.email, $('fixMail').value.trim(), 'Email'], [s.id, no, 'Enrollment number'], [D.programme.code, p, 'Programme']].filter(x => x[0] !== x[1]);
+  if (!list.length) return toast('Nothing was changed.', true); if (!confirm('Change the record of ' + s.name + '?\n\n' + list.map(x => x[2] + ': ' + x[0] + '  →  ' + x[1]).join('\n'))) return;
+  if (await act('Correction saved. The student was told by email.', 'portalStaffCorrect', s.id, { email: $('fixMail').value, enrollment: no, programme: p, reason: $('fixWhy').value })) $('fixForm').hidden = true; };
+const LETTER = { Pending: 'With the office', Returned: 'Returned', Ready: 'Letter ready', Closed: 'Closed' }, typed = {};
+/** Department letters: every application, one letter for each organisation. The office staff get only this data. */
+const lettersIn = x => (D.desk || []).flatMap(s => s.apps.filter(a => a.status === x && (x !== 'Pending' || s.letterStage)).map(a => ({ s, a, n: s.apps.filter(y => y.status !== 'Closed').length })));
+const checksLetters = () => D.me.desk && D.steps['Department letter'] && (D.me.office || !D.hasOffice);
+const same = (a, b) => a.trim().toLowerCase().replace(/\s+/g, ' ') === b.trim().toLowerCase().replace(/\s+/g, ' ');
+/** New names that look like a known one. */
+const freshNames = () => D.organisations ? D.organisations.fresh.filter(o => o.like.length) : [];
+const letterNo = t => /\/$/.test(t.trim()) ? '' : t.trim(); // only "CU/CSIT/2026/" means: by hand
+/** Joins two spellings, for all students. */
+function sameAs(name, target) { if (confirm('"' + name + '" is the same as "' + target + '"?\n\nAll students get the name "' + target + '".')) { Object.keys(typed).forEach(k => delete typed[k]); act('Saved. The name is now ' + target + '.', 'portalStaffOrganisation', name, 'merge', target); } }
+const likeRow = o => { const w = el('div', '', 'row'); w.append(...o.like.map(x => btn('Same as ' + x, () => sameAs(o.name, x), 'go'))); return w; };
+function drawLetters() {
+  if (!D.me.desk || !D.steps['Department letter']) return;
+  const N = D.letterNumber, S = D.desk, wait = lettersIn('Pending'), print = lettersIn('Ready').filter(x => !x.a.got && x.s.letterStage), late = S.filter(s => s.letterStage && !s.letterAllowed && (!s.apps.length || s.apps.some(a => /Returned|Ready/.test(a.status))));
+  $('aHead').textContent = wait.length ? wait.length + (wait.length === 1 ? ' application' : ' applications') + ' to check' : 'No application is waiting';
+  $('aText').textContent = 'Check the organisation, the person or post, and the address. Correct them if needed. ' + (N.on ? 'The letter number is given by itself.' : "Write the number from the department's register, or leave it empty to write it by hand.") + ' "Make the letter" gives the letter to the student at once.';
+  if (!$('numForm').contains(document.activeElement)) { $('numOn').value = N.on ? 'On' : 'Off'; $('numNext').value = N.next || 'CU/CSIT/' + new Date().getFullYear() + '/'; } $('numOn').onchange();
+  $('aAll').hidden = wait.length < 2; $('aAll').textContent = 'Make all ' + wait.length + ' letters';
+  $('aNew').replaceChildren(...wait.map(({ s, a, n }) => { const t = typed[a.id] = typed[a.id] || { no: a.number || (N.on ? '' : 'CU/CSIT/' + new Date().getFullYear() + '/'), firm: a.organisation, to: a.to || 'The Manager', place: a.address }, li = el('li'), w = el('div', '', 'row'), o = D.organisations.fresh.find(x => same(x.name, a.organisation));
+    li.append(el('h3', s.name + ', ' + s.id), el('p', a.organisation + '\nCGPA ' + (a.cgpa || 'not given') + ', ' + (a.phone || 'no mobile number') + ', ' + s.email + (n > 1 ? '\nThis student has applications to ' + n + ' organisations.' : ''))); li.lastChild.style.cssText = 'white-space:pre-line;margin:4px 0 0';
+    if (o) { li.firstChild.append(tag('New name')); if (o.like.length) { const q = el('p', 'This organisation may already be in the list:'); q.style.margin = '10px 0 0'; li.append(q, likeRow(o)); } }
+    const two = el('div', '', 'two'); [['firm', 'Organisation'], ['to', 'To (person or post)'], ['place', 'Address in the letter'], ['no', 'Letter number']].forEach(([k, label]) => { const d = el('div'), l = el('label', label), i = el('input'); i.id = 'a' + k + a.id; l.htmlFor = i.id; i.maxLength = { no: 40, to: 120 }[k] || 200; i.value = t[k]; if (k === 'firm') i.setAttribute('list', 'orgAll'); if (k === 'no' && N.on) i.placeholder = 'By itself, next ' + N.next; i.oninput = () => { t[k] = i.value; }; d.append(l, i); two.append(d); }); li.append(two);
+    w.append(btn('Make the letter', () => { if (!t.firm.trim() || !t.to.trim() || !t.place.trim()) return toast('Write the organisation, the person or post, and the address.', true); act('Letter made for ' + s.name + '. It can be downloaded and printed.', 'portalStaffLetterMake', a.id, letterData(a)); }, 'go'),
+      btn('Return', () => { const why = prompt('What must ' + s.name + ' correct?'); if (why) act('Returned to ' + s.name + '.', 'portalStaffApplicationReturn', a.id, why); })); li.append(w); return li; }));
+  const F = D.organisations.fresh.slice().sort((a, b) => b.like.length - a.like.length); $('orgBox').hidden = !F.length; $('orgHead').textContent = 'New organisation names (' + F.length + ')';
+  $('orgAll').replaceChildren(...D.organisations.all.map(x => { const o = el('option'); o.value = x; return o; }));
+  $('orgs').replaceChildren(...F.map((o, i) => { const li = el('li'), h = el('h3', o.name), w = el('div', '', 'row'), q = el('input'); if (o.like.length) h.append(tag('Pending check')); li.append(h, el('time', o.letters + (o.letters === 1 ? ' application' : ' applications')));
+    if (o.like.length) li.append(likeRow(o)); q.setAttribute('list', 'orgAll'); q.maxLength = 200; q.placeholder = 'Another name from the list, or the correct spelling'; q.setAttribute('aria-label', 'Correct name of ' + o.name); q.id = 'org' + i; q.style.marginTop = '12px';
+    w.append(btn('Use the name above', () => { const v = q.value.trim(); if (!v) return toast('Write or choose the name first.', true); const known = D.organisations.all.find(x => same(x, v) && !same(x, o.name)); if (known) return sameAs(o.name, known); act('Name corrected.', 'portalStaffOrganisation', o.name, 'rename', v); }),
+      btn('This name is correct', () => act('Added to the list for students.', 'portalStaffOrganisation', o.name, 'keep', ''))); li.append(q, w); return li; }));
+  const by = D.acceptBy, open = S.filter(s => s.letterStage).length; $('aBy').hidden = !D.steps.Synopsis; $('aBy').textContent = by.text ? 'Last date for the acceptance letter: ' + by.text + ', the same as the synopsis.' + (by.late && open ? ' ' + open + (open === 1 ? ' student is' : ' students are') + ' late.' : '') : 'The last date for the acceptance letter is the last date of the synopsis. It is not set yet.'; $('aBy').style.color = by.late && open ? 'var(--bad)' : '';
+  $('aDown').textContent = 'Download all not downloaded yet (' + print.length + ')'; $('aDown').disabled = !print.length;
+  $('aMail').hidden = !D.me.coordinator; $('aMail').textContent = 'Email a reminder to ' + late.length + (late.length === 1 ? ' student' : ' students'); $('aMail').disabled = !late.length;
+  table('apps', ['Student', 'Organisation', 'Status', ''], S.filter(s => !$('aOnly').checked || s.letterStage).flatMap(s => { const own = el('div', '', 'row'); own.style.margin = 0;
+    if (D.me.lead && s.letterStage && !s.letterAllowed) own.append(btn('Allow without', () => { const why = prompt('Why may ' + s.name + ' continue without the letters?'); if (why) act('Allowed. The reason is in the change log.', 'portalStaffLetterAllow', s.id, true, why); }));
+    else if (D.me.lead && s.letterAllowed && !s.letter && s.decision !== 'Approved') own.append(btn('Remove permission', () => act('Permission removed.', 'portalStaffLetterAllow', s.id, false, '')));
+    if (!s.apps.length) return [[cell(s.name, s.id), s.company, tagOf(s.letterStage && s.letterAllowed ? 'Allowed, details missing' : s.letterStage ? 'Not applied' : s.letter ? 'Accepted' : 'Allowed without', s.letterStage ? ' no' : ''), own]];
+    return s.apps.map((a, i) => { const w = i ? el('div', '', 'row') : own, got = !s.letterStage && s.letter && same(a.organisation, s.company); w.style.margin = 0;
+      if (a.status === 'Ready') { w.prepend(btn('Download', () => letterFile(a), a.got ? '' : 'go')); if (!got) w.append(btn('Take back', () => confirm('Take this letter back to correct it? The student cannot download it until you make it again. A printed copy must not be used.') && act('Letter taken back. Correct it above and make it again.', 'portalStaffLetterUndo', a.letter))); }
+      return [i ? '' : cell(s.name, s.id), cell(a.organisation, (a.number ? 'No. ' + a.number + '. ' : '') + a.address), [tagOf(got ? 'Accepted' : !s.letterStage && a.status === 'Pending' ? 'Not needed now' : LETTER[a.status], got ? '' : a.status === 'Ready' ? '' : a.status === 'Pending' ? ' wait' : ' no'), el('small', a.status === 'Ready' ? (a.made ? a.made + '. ' : '') + (a.got ? 'Downloaded' : 'Not downloaded yet') : a.on + (a.remark ? '. ' + a.remark : ''))], w]; }); }), 'No students here.');
+}
+const tagOf = (t, c) => el('span', t, 'tag' + c);
+const letterData = a => { const t = typed[a.id] || { firm: a.organisation, to: a.to || 'The Manager', place: a.address, no: a.number }; return { organisation: t.firm, to: t.to, address: t.place, number: letterNo(t.no) }; };
+async function letterFile(a) { await getFile('portalStaffLetterFile', a.letter); if ($('toast').className !== 'bad') { a.got = true; drawLetters(); } }
+$('aOnly').onchange = drawLetters;
+$('numOn').onchange = () => { $('numNextBox').hidden = $('numOn').value !== 'On'; $('numNext').required = $('numOn').value === 'On'; };
+$('numForm').onsubmit = e => { e.preventDefault(); document.activeElement.blur(); act('Letter number setting saved.', 'portalStaffLetterNumber', $('numOn').value === 'On', $('numNext').value); };
+/** One letter after another. With a first number, the next letters get the following numbers. */
+$('aAll').onclick = async () => {
+  const list = lettersIn('Pending'), numbers = x => (typed[x.a.id] ? letterNo(typed[x.a.id].no) : '') || x.a.number, need = list.filter(x => !numbers(x)), like = list.filter(x => freshNames().some(o => same(o.name, x.a.organisation))).length, note = like ? '\n\n' + like + ' of them have an organisation that may already be in the list with another spelling.' : ''; let m = null;
+  if (need.length && !D.letterNumber.on) { const first = prompt('Make ' + list.length + ' letters?' + note + '\n\n' + need.length + ' have no letter number. First number? The next letters get the following numbers. Leave it as it is to write these numbers by hand.', 'CU/CSIT/' + new Date().getFullYear() + '/'); if (first === null) return;
+    const no = letterNo(first); m = no.match(/^(.*?)(\d+)$/); if (no && !m) return toast('The first number must end with digits, for example CU/CSIT/2026/125.', true); }
+  else if (!confirm('Make ' + list.length + ' letters?' + note)) return;
+  let given = 0, done = 0; const bad = []; document.querySelectorAll('#app button').forEach(b => b.disabled = true);
+  for (const x of list) { toast('Making letter ' + (done + bad.length + 1) + ' of ' + list.length + '. Keep this page open…'); const own = numbers(x);
+    try { D = await call('portalStaffLetterMake', token, x.a.id, { ...letterData(x.a), number: own || (m ? m[1] + String(Number(m[2]) + given).padStart(m[2].length, '0') : '') }); done++; if (!own) given++; } catch (e) { bad.push(x.s.name + ': ' + errText(e)); if (m) break; } }
+  document.querySelectorAll('#app button').forEach(b => b.disabled = false); draw(); toast(done + (done === 1 ? ' letter' : ' letters') + ' made.' + (bad.length ? ' Stopped or not made: ' + bad.join(' ') : ' They can be downloaded and printed.'), !!bad.length);
+};
+$('aDown').onclick = async () => { const list = lettersIn('Ready').filter(x => !x.a.got && x.s.letterStage);
+  for (const [i, x] of list.entries()) { toast('Downloading ' + (i + 1) + ' of ' + list.length + '. Allow several downloads if the browser asks…'); try { download(await call('portalStaffLetterFile', token, x.a.letter)); x.a.got = true; } catch (e) { drawLetters(); return toast(errText(e), true); } } drawLetters(); toast(list.length + ' files downloaded.'); };
+$('aMail').onclick = async () => { if (confirm('Email a reminder to these students?') && await act('Reminders made.', 'portalStaffLetterRemind')) toast(D.sent + (D.sent === 1 ? ' reminder made.' : ' reminders made. See Emails.')); };
+function drawChoosers() { const c = D.choosers || []; $('chooseBox').hidden = !D.choosers || view === 'allot'; if (!D.choosers) return; const full = D.room.now >= D.room.limit;
+  $('chooseHead').textContent = 'Students who chose you (' + c.length + '). You have ' + D.room.now + ' of ' + D.room.limit + '.' + (D.room.open ? '' : ' The coordinator allots the guides, so you do not need to do anything.');
+  $('choose').replaceChildren(...(c.length ? c.map(s => { const li = el('li'), w = el('div', '', 'row'), b = btn('Accept', () => { if (confirm('Become the internal guide of ' + s.name + '?')) act(s.name + ' is now your student.', 'portalStaffGuide', s.id, D.myGuide); }, 'go'); b.disabled = full; b.dataset.off = full ? 1 : '';
+    li.append(el('h3', s.name + ' (' + s.id + ')'), el('p', 'Choice ' + s.choice + '. ' + s.company + ', ' + s.domain)); if (D.room.open) { w.append(b); li.append(w); } return li; }) : [el('li', 'Nobody is waiting.', 'soft')])); }
+function drawSynopsis() {
+  const boss = D.me.coordinator, due = D.students.filter(s => s.decision === 'Approved' && s.guide), wait = due.filter(s => !s.synopsis || s.synopsis.status === 'Returned'), ok = due.filter(s => s.synopsis && s.synopsis.status === 'Approved').length;
+  $('synBox').hidden = !boss; $('sHead').textContent = 'Approved ' + ok + ' of ' + due.length + ', being checked ' + (due.length - ok - wait.length) + ', with student ' + wait.length;
+  const shown = $('sOnly').checked ? due.filter(s => s.canSynopsis) : due;
+  table('syn', ['Student', 'Project', 'Guides', 'Files', 'Status', 'Your decision'].concat(D.me.lead ? 'Late permission' : []), shown.map(s => { const y = s.synopsis; let files = '', dec = '';
+    if (y) { files = el('div', '', 'row'); files.style.margin = 0; files.append(btn('Synopsis', () => getFile('portalStaffSynopsisFile', s.id, 'synopsis')), btn('Presentation', () => getFile('portalStaffSynopsisFile', s.id, 'presentation'))); }
+    if (s.canSynopsis) { dec = el('div', '', 'row'); dec.style.margin = 0; dec.append(btn('Approve', () => act('Approved: ' + s.name + '.', 'portalStaffSynopsisDecide', s.id, y.version, true, ''), 'go'),
+      btn('Return', () => { const why = prompt('What must ' + s.name + ' correct?'); if (why) act('Returned to ' + s.name + '.', 'portalStaffSynopsisDecide', s.id, y.version, false, why); })); }
+    const out = [(s.canSynopsis ? [tick('syn', s.id, s.name)] : []).concat(cell(s.name, s.id)), y ? cell(y.title, y.domain) : '', y ? cell(s.guide, 'External: ' + y.externalGuide + ', ' + y.designation + ', ' + y.mobile + ', ' + y.email) : s.guide, files,
+      y ? [tag(y.status), el('small', 'Version ' + y.version + ', ' + y.on + (y.remark ? '. ' + y.remark : ''))] : tag('Not sent'), dec];
+    if (D.me.lead) out.push(y && y.status === 'Approved' ? '' : s.allowed ? btn('Remove', () => act('Permission removed.', 'portalStaffSynopsisAllow', s.id, false, '')) : btn('Allow', () => { const why = prompt('Why may ' + s.name + ' submit late and take part in the mid-term?'); if (why) act(s.name + ' is allowed. The reason is in the change log.', 'portalStaffSynopsisAllow', s.id, true, why); }));
+    return out; }), 'No students here.');
+  if (!boss) return;
+  const g = D.synopsis; $('sNow').replaceChildren('Right now: ', tag(g.open ? 'On' : 'Off')); $('sMode').value = /date/i.test(g.mode) ? 'By date' : /open/i.test(g.mode) ? 'Open' : 'Closed'; $('sFrom').value = g.opens; $('sTo').value = g.closes; $('sMode').onchange();
+  $('sMail').textContent = 'Email a reminder to ' + wait.length + ' pending'; $('sMail').disabled = !wait.length || !g.open;
+}
+$('sOnly').onchange = drawSynopsis;
+function extCell(s) {
+  const w = el('div', '', 'row'); w.style.margin = 0;
+  const pass = () => D.me.lead && s.external !== 'Accepted' && (s.final || !D.steps['Final submission']) ? [s.externalAllowed ? btn('Remove permission', () => act('Permission removed.', 'portalStaffExternalAllow', s.id, false, '')) : btn('Allow without', () => { const why = prompt('Why may ' + s.name + ' get the department certificate without the external one?'); if (why) act('Allowed. The reason is in the change log.', 'portalStaffExternalAllow', s.id, true, why); })] : [];
+  if (!s.external) { w.append(tag(s.externalAllowed ? 'Allowed without' : 'Not sent'), ...pass()); return w; } w.append(tag(s.externalAllowed && s.external !== 'Accepted' ? 'Allowed without' : s.external), btn('Open', () => getFile('portalStaffExternalFile', s.id)));
+  if (s.external === 'Pending' && (s.mine || D.me.lead)) w.append(btn('Accept', () => act('Accepted.', 'portalStaffExternalDecide', s.id, true, ''), 'go'), btn('Return', () => { const why = prompt('What is wrong with the certificate of ' + s.name + '?'); if (why) act('Returned to ' + s.name + '.', 'portalStaffExternalDecide', s.id, false, why); })); w.append(...pass());
+  return w; }
+const overLimit = f => !!f && !!D.turnitin && f.percent !== '' && Number(f.percent) > D.turnitin;
+function drawFinal() {
+  const boss = D.me.coordinator, due = D.students.filter(s => s.decision === 'Approved' && s.guide), is = (s, x) => s.final && s.final.status === x, wait = due.filter(s => !s.final || is(s, 'Returned'));
+  $('finBox').hidden = !boss; $('zHead').textContent = 'Approved ' + due.filter(s => is(s, 'Approved')).length + ', with guide ' + due.filter(s => is(s, 'Pending')).length + ', with student ' + wait.length;
+  const F = D.steps['Final submission'], X = D.steps['External certificate']; $('zForm').hidden = !F && !X; ['zMode', 'zDates'].forEach(i => $(i).closest('form').classList.toggle('nofin', !F));
+  if (!F) $('zHead').textContent = 'External certificates';
+  table('fin', ['Student', 'Internal guide'].concat(F ? ['Files', 'Status', 'Guide decision'] : [], X ? 'External certificate' : [], F && D.me.lead ? 'Late permission' : []), due.filter(s => !$('zOnly').checked || !is(s, 'Approved')).map(s => { const f = s.final; let files = '', dec = '';
+    if (f) { files = el('div', '', 'row'); files.style.margin = 0; files.append(btn('Project report', () => getFile('portalStaffFinalFile', s.id, 'report'))); if (D.steps['Turnitin certificate']) files.append(btn('Turnitin AI certificate', () => getFile('portalStaffFinalFile', s.id, 'ai'))); }
+    const back = () => { const why = prompt('What must ' + s.name + ' correct?'); if (why) act('Returned to ' + s.name + '.', 'portalStaffFinalDecide', s.id, f.version, false, why); };
+    if (f && s.certificate) dec = 'Certificate made';
+    else if (f && s.mine) { dec = el('div', '', 'row'); dec.style.margin = 0;
+      if (!is(s, 'Approved')) dec.append(btn('Approve', () => { if (confirm((overLimit(f) ? 'WARNING: Turnitin ' + f.percent + '% is above the limit of ' + D.turnitin + '%.\n\n' : '') + 'Approve the ' + finalWords() + ' of ' + s.name + '? This allows the certificate.')) act('Approved: ' + s.name + '.', 'portalStaffFinalDecide', s.id, f.version, true, ''); }, 'go'));
+      if (!is(s, 'Returned')) dec.append(btn('Return', back)); }
+    else if (f) dec = is(s, 'Pending') ? 'Waiting for ' + s.guide : '';
+    const st = f ? [tag(f.status), el('small', 'Version ' + f.version + ', ' + f.on + (is(s, 'Pending') && f.days ? ', waiting ' + f.days + (f.days === 1 ? ' day' : ' days') : '') + (f.remark ? '. ' + f.remark : ''))].concat(f.percent !== '' && D.turnitin ? el('span', 'Turnitin ' + f.percent + '%' + (overLimit(f) ? ', above ' + D.turnitin + '%' : ''), 'tag' + (overLimit(f) ? ' no' : '')) : []) : tag('Not sent');
+    const out = [(waitingFin().concat(waitingExt()).includes(s) ? [tick('fin', s.id, s.name)] : []).concat(f && f.status && !D.steps.Synopsis ? cell(s.name, s.id + '. ' + s.title) : cell(s.name, s.id)), s.guide].concat(F ? [files, st, dec] : [], X ? [extCell(s)] : []);
+    if (F && D.me.lead) out.push(is(s, 'Approved') ? '' : s.finalAllowed ? btn('Remove', () => act('Permission removed.', 'portalStaffFinalAllow', s.id, false, '')) : btn('Allow', () => { const why = prompt('Why is ' + s.name + ' allowed to submit late?'); if (why) act(s.name + ' may submit late. The reason is in the change log.', 'portalStaffFinalAllow', s.id, true, why); }));
+    return out; }), 'No students here.');
+  if (!boss) return;
+  $('tForm').hidden = !F || !D.steps['Turnitin certificate']; if (!$('tForm').contains(document.activeElement)) { $('tOn').value = D.turnitin ? 'On' : 'Off'; $('tMax').value = D.turnitin || D.turnitinLast; } $('tOn').onchange();
+  const g = D.final; $('zNow').replaceChildren('Right now: ', tag(g.open ? 'On' : 'Off')); $('zMode').value = /date/i.test(g.mode) ? 'By date' : /open/i.test(g.mode) ? 'Open' : 'Closed'; $('zFrom').value = g.opens; $('zTo').value = g.closes; $('zMode').onchange();
+  const ext = due.filter(s => (s.final || !F) && (!s.external || s.external === 'Returned')).length; $('xMail').textContent = 'Remind ' + ext + ' about the external certificate'; $('xMail').disabled = !ext; $('xMail').hidden = !X;
+  const slow = due.filter(s => is(s, 'Pending')).length; $('gMail').textContent = 'Remind guides (' + slow + ' waiting)'; $('gMail').disabled = !slow;
+  $('zMail').textContent = 'Email a reminder to ' + wait.length + (wait.length === 1 ? ' student' : ' students'); $('zMail').disabled = !wait.length || !g.open;
+}
+$('tOn').onchange = () => { const on = $('tOn').value === 'On'; $('tBox').hidden = !on; $('tMax').required = on; };
+$('tForm').onsubmit = e => { e.preventDefault(); document.activeElement.blur(); act('Turnitin limit saved.', 'portalStaffTurnitin', $('tOn').value === 'On', $('tMax').value); };
+$('gMail').onclick = async () => { if (confirm('Email every guide who has a submission waiting?') && await act('Reminders made.', 'portalStaffGuideRemind')) toast(D.sent + (D.sent === 1 ? ' guide reminder made.' : ' guide reminders made. See Emails.')); };
+$('yearPick').onchange = $('progPick').onchange = () => { $('labRows').replaceChildren(); $('pubForm').hidden = true; act('Showing ' + $('progPick').value + ' ' + $('yearPick').value + '.', 'portalStaffYear', $('yearPick').value, $('progPick').value); };
+function drawAttendance() {
+  $('scanBox').hidden = !D.me.lead; if (!D.me.lead) { $('attBox').hidden = $('seatBox').hidden = $('exmForm').hidden = true; return drawSignPick(); } // office staff only print
+  const boss = D.me.coordinator, asks = D.students.filter(s => s.absence), order = x => x.absence.status === 'Pending' ? 0 : 1; asks.sort((a, b) => order(a) - order(b));
+  $('absList').replaceChildren(...(asks.length ? asks.map(s => { const a = s.absence, li = el('li'), h = el('h3', s.name + ' (' + s.id + ')'), w = el('div', '', 'row'); h.append(tag(a.status));
+    const p = el('p', 'Reason: ' + a.reason + (a.remark ? '\nRemark: ' + a.remark : '') + (a.by ? '\nDecided by: ' + a.by : '')); p.style.margin = '4px 0 0'; li.append(h, el('time', a.on), p);
+    w.append(btn('Open document', () => getFile('portalStaffAbsenceFile', a.id)));
+    if (a.status === 'Pending' && D.me.hod) { const i = el('input'); i.placeholder = 'Remark (needed to reject)'; i.setAttribute('aria-label', 'Remark for ' + s.name); i.maxLength = 500; i.style.marginTop = '12px'; li.append(i);
+      w.append(btn('Approve absence', () => act('Absence approved.', 'portalStaffAbsence', a.id, true, i.value), 'go'), btn('Reject', () => act('Absence rejected.', 'portalStaffAbsence', a.id, false, i.value))); }
+    li.append(w); return li; }) : [el('li', 'No absence requests.', 'soft')]));
+  $('reBox').hidden = !D.me.lead || !D.steps['Mid-term']; $('reMode').value = D.reappearAll ? 'All' : 'HoD approval'; drawSignPick(); if (D.me.lead) drawExam();
+  $('attBox').hidden = !boss; $('seatBox').hidden = $('term').value === 'end'; $('absList').parentElement.hidden = $('term').value === 'end';
+  const by = {}; D.students.forEach(s => by[s.id] = s); const rows = D.plan.filter(p => by[p.id]), end = $('term').value === 'end', A = s => end ? s.endAttendance : s.attendance;
+  const people = end ? D.students.filter(inEnd) : rows.map(p => by[p.id]), T = $('term').value;
+  $('attHead').textContent = (end ? 'End term: ' : 'Mid-term: ') + people.filter(s => A(s) === 'Present').length + ' present, ' + people.filter(s => A(s) === 'Absent').length + ' absent, ' + people.filter(s => !A(s)).length + ' not marked';
+  $('attText').textContent = 'Mark absent students first. Then mark the rest together.' + (end ? ' Only students who finished every step are listed. See Reports for the others.' : '');
+  $('attAll').disabled = !people.some(s => !A(s));
+  table('att', ['Student', end ? 'Internal guide' : 'Date, lab and seat', 'Attendance', 'Marks (of ' + (end ? D.endMax : D.maxMarks) + ')'].concat(end ? [] : 'Absence request'), people.map(s => { const p = rows.find(x => x.id === s.id), d = el('select'); d.setAttribute('aria-label', 'Attendance of ' + s.name);
+    [['', 'Not marked'], ['Present', 'Present'], ['Absent', 'Absent']].forEach(o => { const x = el('option', o[1]); x.value = o[0]; d.append(x); }); d.value = A(s); d.disabled = !!(end && s.left); d.onchange = () => act('Attendance saved for ' + s.name + '.', 'portalStaffAttendance', s.id, d.value, T);
+    const m = el('input'); m.type = 'number'; m.min = 0; m.max = end ? D.endMax : D.maxMarks; m.step = 'any'; m.value = end ? s.endMarks : s.marks; m.style.cssText = 'width:96px;padding:6px 8px'; m.disabled = A(s) !== 'Present'; m.setAttribute('aria-label', 'Marks of ' + s.name); m.onchange = () => act('Marks saved for ' + s.name + '.', 'portalStaffMarks', s.id, m.value, T);
+    return [cell(s.name, s.id + (s.left ? '. Left on ' + s.left.on : '')), end ? s.guide : cell(p.date, p.lab + ', seat ' + p.seat), d, m].concat(end ? [] : [s.absence ? tag(s.absence.status) : '']); }), end ? 'No student has finished every step yet.' : 'Publish the lab plan first.');
+  const seated = new Set(rows.map(p => p.id)), can = D.students.filter(s => s.decision === 'Approved' && s.guide && s.attendance !== 'Present');
+  const need = s => newDate(s) ? 0 : seated.has(s.id) ? 2 : 1; can.sort((a, b) => need(a) - need(b));
+  $('oStu').replaceChildren(...[['', 'Choose…']].concat(can.map(s => [s.id, s.name + ' (' + s.id + ')' + (newDate(s) ? ', needs a new date' : seated.has(s.id) ? ', has a seat' : ', no seat')])).map(o => { const x = el('option', o[1]); x.value = o[0]; return x; }));
+  const slots = []; rows.forEach(p => { let g = slots.find(x => x.session === p.session && x.lab === p.lab); if (!g) slots.push(g = { ...p, n: 0 }); g.n++; });
+  $('oSlot').replaceChildren(...slots.map(g => { const l = D.labs.find(x => x.name === g.lab), free = l ? l.seats - g.n : 0; const x = el('option', g.date + ', ' + g.time + ', ' + g.lab + ' (' + (free > 0 ? free + ' free)' : 'full)')); x.value = JSON.stringify({ lab: g.lab, session: g.session }); x.disabled = free <= 0; return x; }), Object.assign(el('option', 'Another date or time'), { value: '' }));
+  $('oSlot').value = [...$('oSlot').options].find(o => !o.disabled).value; $('oSlot').onchange();
+}
+function words(n) {
+  if (n === '' || n === null || n === undefined) return ''; const one = 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen'.split(' '), ten = ' x Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety'.split(' ').slice(1);
+  const say = v => v < 20 ? one[v] : v < 100 ? ten[Math.floor(v / 10) - 1] + (v % 10 ? ' ' + one[v % 10].toLowerCase() : '') : v < 1000 ? one[Math.floor(v / 100)] + ' hundred' + (v % 100 ? ' ' + say(v % 100).toLowerCase() : '') : String(v);
+  const [a, b] = String(n).split('.'); return say(Number(a)) + (b ? ' point ' + [...b].map(d => one[d].toLowerCase()).join(' ') : ''); }
+const inEnd = s => !s.stage || !!s.endAttendance;
+/** One sheet for the whole class. Only students with a new mid-term date get a sheet of their own. */
+function sheetsOf() {
+  if ($('term').value === 'end') { const list = D.students.filter(inEnd); return list.length && D.endDate ? [{ date: D.endDate, event: 'End term examination', list }] : []; }
+  const out = []; D.plan.forEach(p => { let g = out.find(x => x.date === p.date); if (!g) out.push(g = { date: p.date, event: p.event, list: [] }); g.list.push(p); }); return out; }
+function pickFiles(many, fn) { const i = el('input'); i.type = 'file'; i.multiple = many; i.accept = '.pdf,.jpg,.jpeg,.png'; i.onchange = () => i.files.length && fn([...i.files]); i.click(); }
+const asData = f => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1] || ''); r.onerror = bad; r.readAsDataURL(f); });
+function drawScans() {
+  const boss = D.me.coordinator, all = sheetsOf(), T = $('term').value;
+  $('scanList').replaceChildren(...(all.length ? all.map(g => { const li = el('li'), h = el('h3', g.date + ' (' + g.list.length + (g.list.length === 1 ? ' student)' : ' students)')), w = el('div', '', 'row'), mine = (D.scans || []).filter(x => x.key === T + '|' + g.date), last = mine[mine.length - 1];
+    h.append(tag(last ? 'Uploaded' : 'Pending')); li.append(h); if (last) { li.append(el('time', last.on + ', by ' + last.by)); w.append(btn('Open', () => getFile('portalStaffScanFile', last.id))); }
+    if (boss) w.append(btn(last ? 'Upload again' : 'Upload signed sheet', () => pickFiles(false, async f => { if (f[0].size > 10 * 1024 * 1024) return toast('The file must be smaller than 10 MB.', true); act('Signed sheet saved.', 'portalStaffScan', T, g.date, f[0].name, await asData(f[0])); })));
+    li.append(w); return li; }) : [el('li', noSheet(), 'soft')])); }
+const noSheet = () => $('term').value !== 'end' ? 'Publish the lab plan first.' : !D.endDate ? 'Save the end-term date first.' : 'No student has finished every step yet.';
+function drawSignPick() { $('sigHead').textContent = ($('term').value === 'end' ? 'End-term' : 'Mid-term') + ' attendance sheet and marks foil'; if (D.me.lead) drawScans(); const all = sheetsOf(), end = $('term').value === 'end'; $('sigPrint').disabled = !all.length;
+  $('sigText').textContent = end ? 'One sheet for all students who finished every step. Signatures: internal examiner, external examiner and HoD.' : 'One sheet for all students. Signatures: internal examiner and HoD. A student with a new date gets a separate sheet for that date.';
+  const ex = end ? examined() : []; $('exBox').hidden = !end; $('exPrint').disabled = !ex.length; $('exPrint').textContent = 'Print ' + ex.length + (ex.length === 1 ? ' examination certificate' : ' examination certificates');
+  $('f8').hidden = $('endForm').hidden = !end || !D.me.coordinator; if (document.activeElement !== $('endDay')) $('endDay').value = D.endDay || '';
+  $('sigPick').hidden = all.length < 2; $('sigPick').replaceChildren(...(all.length ? all.map(g => g.date + ' (' + g.list.length + (g.list.length === 1 ? ' student)' : ' students)')) : [noSheet()]).map((t, i) => { const o = el('option', t); o.value = i; return o; })); }
+$('reMode').onchange = () => act('Rule saved.', 'portalStaffReappear', $('reMode').value);
+$('exmForm').onsubmit = e => { e.preventDefault(); act('Examiners saved.', 'portalStaffEndExaminers', $('xInt').value, $('xOut').value); };
+/** End term: examiners and the result sheet, which goes to the exam branch. */
+function drawExam() {
+  const end = $('term').value === 'end', boss = D.me.coordinator; $('exmForm').hidden = !end || !boss; if (!end) return;
+  [['xInt', 'internal'], ['xOut', 'external']].forEach(([i, k]) => { if (document.activeElement !== $(i)) $(i).value = D.examiners[k]; });
+  const R = results(), none = R.filter(x => x.total === '' && x.s.endAttendance !== 'Absent').length;
+  $('resText').textContent = (D.result && D.steps['Mid-term'] ? 'Total by weight: mid-term ' + D.result.mid + ', end term ' + D.result.end + '.' : D.steps['Mid-term'] ? 'Total = mid-term marks + end-term marks. For weights, fill in both weights in the Settings tab.' : 'Total = end-term marks.') + (none ? ' ' + none + (none === 1 ? ' student has' : ' students have') + ' marks missing.' : ''); $('resPrint').disabled = !R.length;
+}
+/** Marks and total of every student listed for the end term. The total stays empty while a mark is missing. */
+const resultMax = () => !D.steps['Mid-term'] ? D.endMax : D.result ? D.result.mid + D.result.end : D.maxMarks + D.endMax;
+function results() {
+  const mid = D.steps['Mid-term'], has = v => v !== '' && v !== null && v !== undefined, w = D.result, round = n => Math.round(n * 100) / 100;
+  return D.students.filter(s => s.decision === 'Approved' && inEnd(s)).sort((a, b) => a.id.localeCompare(b.id)).map(s => { const m = s.attendance === 'Present' && has(s.marks) ? Number(s.marks) : '', e = s.endAttendance === 'Absent' ? 'Absent' : s.endAttendance === 'Present' && has(s.endMarks) ? Number(s.endMarks) : '';
+    return { s, mid: m, end: e, total: typeof e !== 'number' || (mid && m === '') ? '' : !mid ? e : round(w ? m / D.maxMarks * w.mid + e / D.endMax * w.end : m + e) }; });
+}
+$('resPrint').onclick = () => {
+  const R = results(), mid = D.steps['Mid-term'], page = el('section', '', 'sheet'), t = el('table'), head = el('thead'), top = el('tr'), th = el('th', '', 'top'), hr = el('tr'), body = el('tbody'), end = el('tbody', '', 'end'), foot = el('div', '', 'foot');
+  const cols = [['Sl.', '10mm'], ['Enrollment no.', '29mm'], ['Name', '44mm'], ['Title of the project', '']].concat(mid ? [['Mid-term (' + D.maxMarks + ')', '22mm']] : [], [['End term (' + D.endMax + ')', '22mm'], ['Total (' + resultMax() + ')', '22mm'], ['Total in words', '44mm']]); // a weight changes only the total
+  cols.forEach(([x, w]) => { const h = el('th', x); if (w) h.style.width = w; hr.append(h); }); th.colSpan = cols.length; th.append(el('h3', 'Result sheet, ' + D.programme.code + ' internship ' + D.year)); const facts = el('div', '', 'facts'); facts.append(el('span', 'End-term date: ' + (D.endDate || '____________')), el('span', 'Total students: ' + R.length)); if (mid && D.result) facts.append(el('span', 'Weight: mid-term ' + D.result.mid + ', end term ' + D.result.end)); th.append(facts); top.append(th); head.append(top, hr);
+  R.forEach((x, i) => { const tr = el('tr'); [i + 1, x.s.id, x.s.name, x.s.title].concat(mid ? [x.mid] : [], [x.end, x.total, words(x.total)]).forEach(c => tr.append(el('td', String(c === undefined ? '' : c)))); (i < R.length - 1 ? body : end).append(tr); });
+  foot.append(...signLines(true)); const fr = el('tr'), fd = el('td', '', 'top'); fd.colSpan = cols.length; fd.append(foot); fr.append(fd); end.append(fr); t.append(head, body, end); page.append(letterhead(), t); $('sheets').replaceChildren(page); printSheets(); };
+/** Signature lines, with the names that are known. */
+const signLines = isEnd => [['Internal examiner', isEnd ? D.examiners.internal : '']].concat(isEnd ? [['External examiner', D.examiners.external]] : [], [['Head of the Department', '']]).map(([t, n]) => { const d = el('div', t, 'line'); if (n) d.append(el('small', n)); return d; });
+$('term').onchange = drawAttendance;
+$('endForm').onsubmit = e => { e.preventDefault(); act('End-term date saved.', 'portalStaffEndDate', $('endDay').value); };
+$('sigPrint').onclick = () => {
+  const kind = $('sigKind').value, isEnd = $('term').value === 'end', foil = kind !== 'sign', filled = kind === 'filled', name = { sign: 'Attendance sheet', both: 'Attendance and marks foil' }[kind] || 'Marks foil';
+  const info = {}; roster().forEach(s => info[s.id] = s); const full = isEnd ? D.endMax : D.maxMarks, away = s => (isEnd ? s.x.endAttendance : s.x.attendance) === 'Absent', mark = s => isEnd ? s.x.endMarks : s.x.marks;
+  const C = { title: ['Title of the project', '', s => s.x.title || ''], guide: ['Internal guide', '42mm', s => s.x.guide || ''], place: ['Lab, seat', '26mm', s => s.lab ? s.lab + ', ' + s.seat : ''], sign: ['Signature', '46mm', () => ''],
+    fig: ['Marks in figures', '28mm', s => !filled ? '' : away(s) ? 'Absent' : mark(s)], word: ['Marks in words', kind === 'both' ? '44mm' : '', s => !filled ? '' : away(s) ? 'Absent' : words(mark(s))] };
+  const cols = [['Sl.', '10mm', (s, i) => i + 1], ['Enrollment no.', '29mm', s => s.id], ['Name', '44mm', s => s.name]].concat({ sign: ['title', 'guide'].concat(isEnd ? [] : 'place', 'sign'), both: ['title', 'sign', 'fig', 'word'], blank: ['guide', 'fig', 'word'], filled: ['guide', 'fig', 'word'] }[kind].map(k => C[k]));
+  const all = sheetsOf(), g0 = all[$('sigPick').hidden ? 0 : Number($('sigPick').value)] || all[0]; if (!g0) return;
+  $('sheets').replaceChildren(...[g0].map(g => {
+    const page = el('section', '', 'sheet'), facts = el('div', '', 'facts'), t = el('table'), head = el('thead'), body = el('tbody'), hr = el('tr');
+    facts.append(el('span', 'Date: ' + g.date), el('span', 'Total students: ' + g.list.length));
+    cols.forEach(([x, w]) => { const h = el('th', x); if (w) h.style.width = w; hr.append(h); }); const top = el('tr'), th = el('th', '', 'top'); th.colSpan = cols.length; if (foil) facts.append(el('span', 'Full marks: ' + full)); th.append(el('h3', name + ': ' + g.event + ', ' + D.programme.code + ' internship ' + D.year), facts); top.append(th); head.append(top, hr); // repeated on every page
+    const rows = g.list.slice().sort((a, b) => a.id.localeCompare(b.id)).map((s, i) => cols.map(c => c[2]({ ...s, x: info[s.id] || {} }, i)));
+    const line = (to, r) => { const tr = el('tr'); r.forEach(c => tr.append(el('td', String(c)))); to.append(tr); }, end = el('tbody', '', 'end');
+    rows.slice(0, -1).forEach(r => line(body, r)); [rows[rows.length - 1]].concat(kind === 'sign' || kind === 'both' ? [Array(cols.length).fill(''), Array(cols.length).fill('')] : []).forEach(r => line(end, r)); // last student, two empty rows and the signatures stay together
+    const foot = el('div', '', 'foot'), left = el('div'), right = el('div');
+    left.append(el('div', 'Total: ' + g.list.length), el('div', 'Present: ____________'), el('div', 'Absent: ____________')); if (foil) { foot.append(...signLines(isEnd)); } else { right.append(el('div', 'Name and signature of invigilator', 'line')); foot.append(left, right); }
+    const fr = el('tr'), fd = el('td', '', 'top'); fd.colSpan = cols.length; fd.append(foot); fr.append(fd); end.append(fr); t.append(head, body, end); page.append(letterhead(), t); return page; }));
+  printSheets(); };
+/** Examination certificates: every student who finished all steps, without those marked absent. */
+function examined() { return D.students.filter(s => s.decision === 'Approved' && !s.stage && s.endAttendance !== 'Absent').sort((a, b) => a.id.localeCompare(b.id)); }
+$('exPrint').onclick = () => {
+  $('sheets').replaceChildren(...examined().map(s => {
+    const p = el('section', '', 'annex'), text = el('p', '', 'atext'), foot = el('div', '', 'asign'), b = t => el('b', t);
+    text.append('The Project Report entitled “', b(s.title || '……………………………………'), '” submitted by ', b(s.name + ' (' + s.id + ')'), ' in partial fulfillment of requirements for the degree of ', b(D.programme.degree), ' of Cotton University has been examined.');
+    ['Internal', 'External'].forEach(k => { const d = el('div'); const n = D.examiners[k.toLowerCase()]; d.append(el('div', 'Signature of ' + k + ' Examiner')); if (D.examiners.internal || D.examiners.external) d.append(el('div', 'Name: ' + n)); d.append(el('div', 'Date:'), el('div', 'Place:')); foot.append(d); });
+    p.append(letterhead(), el('p', 'Date: …………………..', 'adate'), el('h2', 'CERTIFICATE'), text, foot, el('div', 'Dept. of CS & IT, Cotton University, Guwahati-01', 'afoot')); return p; }));
+  printSheets('A4 portrait;margin:0'); };
+/* Printed notices of the department. */
+const dmy = d => d ? d.split('-').reverse().join('/') : '……………', upper = t => String(t || '').toUpperCase(), byId = (a, b) => a.id.localeCompare(b.id);
+/** Office staff get a short list, only for the mid-term lists. */
+const roster = () => D.me.lead ? D.students : D.printing || [];
+const paperPeople = () => roster().filter(s => s.decision === 'Approved' && s.guide).sort(byId);
+const planOrder = () => D.plan.map((p, i) => ({ p, i, d: new Date(p.date).getTime() || 0 })).sort((a, b) => a.d - b.d || a.p.session - b.p.session || a.i - b.i).map(x => x.p);
+/** A QR code of the text (byte mode, error correction M), as rows of 0 and 1. Made here, so that no other website is needed. */
+function qrCode(text) {
+  const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24], BLOCKS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10], bytes = [...new TextEncoder().encode(text)];
+  const raw = v => { let n = (16 * v + 128) * v + 64; if (v > 1) { const a = Math.floor(v / 7) + 2; n -= (25 * a - 10) * a - 55; if (v > 6) n -= 36; } return n; }, room = v => Math.floor(raw(v) / 8) - ECC[v] * BLOCKS[v];
+  let v = 1; while (v < 16 && 4 + (v < 10 ? 8 : 16) + bytes.length * 8 > room(v) * 8) v++; if (v > 15) return null;
+  const bits = [], put = (x, n) => { for (let i = n - 1; i >= 0; i--) bits.push(x >> i & 1); }; put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+  put(0, Math.min(4, room(v) * 8 - bits.length)); while (bits.length % 8) bits.push(0); for (let p = 0xEC; bits.length < room(v) * 8; p ^= 0xEC ^ 0x11) put(p, 8);
+  const data = []; for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = z << 1 ^ (z >> 7) * 0x11D; z ^= (y >> i & 1) * x; } return z; }, e = ECC[v], gen = Array(e).fill(0); gen[e - 1] = 1;
+  for (let i = 0, r = 1; i < e; i++, r = mul(r, 2)) for (let j = 0; j < e; j++) { gen[j] = mul(gen[j], r); if (j + 1 < e) gen[j] ^= gen[j + 1]; }
+  const rest = d => { const r = Array(e).fill(0); d.forEach(b => { const f = b ^ r.shift(); r.push(0); gen.forEach((g, i) => r[i] ^= mul(g, f)); }); return r; };
+  const nb = BLOCKS[v], total = Math.floor(raw(v) / 8), short = nb - total % nb, len = Math.floor(total / nb) - e, blocks = []; for (let i = 0, k = 0; i < nb; i++) { const d = data.slice(k, k += len + (i < short ? 0 : 1)); blocks.push([d, rest(d)]); }
+  const out = []; for (let i = 0; i <= len; i++) blocks.forEach(b => i < b[0].length && out.push(b[0][i])); for (let i = 0; i < e; i++) blocks.forEach(b => out.push(b[1][i]));
+  const s = v * 4 + 17, M = Array.from({ length: s }, () => Array(s).fill(0)), F = M.map(r => r.map(() => 0)), set = (x, y, d) => { M[y][x] = d ? 1 : 0; F[y][x] = 1; };
+  for (let i = 0; i < s; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  [[3, 3], [s - 4, 3], [3, s - 4]].forEach(([cx, cy]) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy)); if (x >= 0 && x < s && y >= 0 && y < s) set(x, y, d !== 2 && d !== 4); } });
+  const pos = []; if (v > 1) { const n = Math.floor(v / 7) + 2, step = Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2; for (let p = s - 7; pos.length < n - 1; p -= step) pos.unshift(p); pos.unshift(6); }
+  pos.forEach((x, i) => pos.forEach((y, j) => { if ((!i && !j) || (!i && j === pos.length - 1) || (i === pos.length - 1 && !j)) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(x + dx, y + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }));
+  const format = m => { let r = m; for (let i = 0; i < 10; i++) r = r << 1 ^ (r >> 9) * 0x537; const b = (m << 10 | r) ^ 0x5412, bit = i => b >> i & 1; // M = 0
+    for (let i = 0; i <= 5; i++) set(8, i, bit(i)); set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8)); for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i)); for (let i = 0; i < 8; i++) set(s - 1 - i, 8, bit(i)); for (let i = 8; i < 15; i++) set(8, s - 15 + i, bit(i)); set(8, s - 8, 1); };
+  format(0); if (v > 6) { let r = v; for (let i = 0; i < 12; i++) r = r << 1 ^ (r >> 11) * 0x1F25; const b = v << 12 | r; for (let i = 0; i < 18; i++) { const x = s - 11 + i % 3, y = Math.floor(i / 3); set(x, y, b >> i & 1); set(y, x, b >> i & 1); } }
+  let k = 0; for (let right = s - 1; right >= 1; right -= 2) { if (right === 6) right = 5; for (let t = 0; t < s; t++) for (let j = 0; j < 2; j++) { const x = right - j, y = (right + 1 & 2) === 0 ? s - 1 - t : t; if (!F[y][x] && k < out.length * 8) { M[y][x] = out[k >> 3] >> 7 - (k & 7) & 1; k++; } } }
+  const MASK = [(x, y) => (x + y) % 2, (x, y) => y % 2, x => x % 3, (x, y) => (x + y) % 3, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2, (x, y) => x * y % 2 + x * y % 3, (x, y) => (x * y % 2 + x * y % 3) % 2, (x, y) => ((x + y) % 2 + x * y % 3) % 2];
+  const flip = m => { for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) if (!F[y][x] && MASK[m](x, y) === 0) M[y][x] ^= 1; };
+  const bad = () => { let n = 0, dark = 0; for (const get of [(a, b) => M[a][b], (a, b) => M[b][a]]) for (let a = 0; a < s; a++) { let line = '', run = 1; for (let b = 0; b < s; b++) { const c = get(a, b); line += c; if (b && c === get(a, b - 1)) { run++; n += run === 5 ? 3 : run > 5 ? 1 : 0; } else run = 1; } n += 40 * ((line.match(/(?=10111010000)/g) || []).length + (line.match(/(?=00001011101)/g) || []).length); }
+    for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { dark += M[y][x]; if (x && y && M[y][x] === M[y - 1][x] && M[y][x] === M[y][x - 1] && M[y][x] === M[y - 1][x - 1]) n += 3; } return n + 10 * Math.floor(Math.abs(dark * 20 - s * s * 10) / (s * s)); };
+  let best = 0, low = Infinity; for (let m = 0; m < 8; m++) { format(m); flip(m); const n = bad(); if (n < low) { low = n; best = m; } flip(m); } format(best); flip(best); return M;
+}
+/** The QR code of the student website as a small picture, or '' when the link is missing. */
+function linkQr() { const m = D.link && qrCode(D.link); if (!m) return ''; const z = 6, c = el('canvas'), g = c.getContext('2d'); c.width = c.height = (m.length + 8) * z; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000'; m.forEach((r, y) => r.forEach((v, x) => { if (v) g.fillRect((x + 4) * z, (y + 4) * z, z, z); })); return c.toDataURL('image/png'); }
+/** The final submission and the end term have one notice with two dates. */
+const twoInOne = () => D.steps['Final submission'] && D.steps['End term'];
+const PAPERS = {
+  register: { name: 'Registration notice', phase: 1, by: 'Last date to register', due: () => (D.registration || {}).closes, head: () => 'Notice', body: (c, by) => c + ' students are hereby notified to register on the website provided below within ' + by + ' for the ' + (D.steps['Department letter'] ? 'department letter and the ' : '') + 'allotment of the internal guide.\n\nURL:\n' + D.link, info: () => D.link ? '' : 'The website link is missing. Use the menu "Show website links" once.' },
+  guide: { name: 'Internal guide list', phase: 2, by: 'Report the project status by', head: () => 'Notice', body: (c, by) => c + ' students are hereby notified that they must communicate with their respective internal guide and report their project status by ' + by + '. A list of students with their respective guides is provided below.',
+    cols: [['Sl/No', '11mm'], ['Enrollment No.', '29mm'], ['Name of Student', '40mm'], ['Institute Applied', ''], ['Internal Guide', '46mm']], rows: () => paperPeople().map((s, i) => [i + 1, s.id, s.name, upper(s.company), upper(s.guide)]),
+    info: () => { const n = D.students.filter(s => s.decision !== 'Rejected' && !(s.decision === 'Approved' && s.guide)).length; return n ? n + (n === 1 ? ' student without a guide is' : ' students without a guide are') + ' not in the list.' : ''; } },
+  lab: { name: 'Lab allocation list', phase: 3, step: 'Mid-term', head: () => 'Notice', center: true, body: c => c + ' Lab Allocation List for Mid-Term Examination - ' + D.year + ([...new Set(planOrder().map(p => p.date))].length ? '\nDate of examination: ' + [...new Set(planOrder().map(p => p.date))].join(', ') : ''),
+    cols: [['Sl.', '8mm'], ['Enrollment No.', '25mm'], ['Name of Student', '34mm'], ['Internal Guide', ''], ['Lab', '20mm'], ['Examiner', '45mm']],
+    rows: () => { const g = [], dates = new Set(D.plan.map(p => p.date)).size, who = {}; roster().forEach(s => who[s.id] = s); let n = 0;
+      planOrder().forEach(p => { const k = [p.date, p.session, p.lab].join('|'); let x = g.find(y => y.k === k); if (!x) g.push(x = { k, p, list: [] }); x.list.push(p); });
+      return g.flatMap(x => { const ex = ((D.labs.find(l => l.name === x.p.lab) || {}).examiners || '').split(',').map(t => t.trim()).filter(Boolean), m = x.list.length; if (ex.length > m) ex.splice(m - 1, ex.length, ex.slice(m - 1).join(', '));
+        return x.list.map((p, i) => [++n, p.id, p.name, upper((who[p.id] || {}).guide), x.p.lab + (i ? '' : '\n' + x.p.time + (dates > 1 ? '\n' + x.p.date : '')), upper(ex[i])]); }); },
+    info: () => !D.plan.length ? 'Publish the lab plan first.' : [...new Set(D.plan.map(p => p.lab))].filter(l => !(D.labs.find(x => x.name === l) || {}).examiners).map(l => l + ' has no examiner yet.').join(' ') },
+  synopsis: { name: 'Synopsis submission notice', phase: 3, step: 'Synopsis', by: 'Last date to submit', due: () => (D.synopsis || {}).closes, head: () => 'Notice', body: (c, by) => c + ' students are hereby notified to submit the synopsis and the presentation of their project on the website provided below on or before ' + by + '.' + (D.steps['Mid-term'] ? ' Only students with an approved synopsis can take part in the Mid-Term presentation.' : '') + '\n\nURL:\n' + D.link, info: () => D.link ? '' : 'The website link is missing. Use the menu "Show website links" once.' },
+  marks: { name: 'Mid-term marks', phase: 3, step: 'Mid-term', by: 'New date for absent students (may stay empty)', head: () => 'Notice', body: (c, by, d) => c + ' students are hereby notified that the result of the Mid-Term' + (D.plan.length ? ' held on ' + [...new Set(planOrder().map(p => p.date))].join(', ') : '') + ' is listed below.' + (d ? D.reappearAll ? ' Students who are absent and have no marks in the Marks column, have to reappear for the Mid-Term presentation on ' + by + '.' : ' Absent students whose absence is approved by the Head of the Department have to reappear for the Mid-Term presentation on ' + by + '. Other absent students must send their reason and documents on the website.' : ''),
+    cols: [['Enrollment No.', '45mm'], ['Name of Student', ''], ['Marks', '28mm']], rows: () => paperPeople().filter(s => s.attendance || D.plan.some(p => p.id === s.id)).map(s => [s.id, s.name, s.attendance === 'Present' ? s.marks : '']),
+    info: () => { const n = paperPeople().filter(s => s.attendance === 'Present' && s.marks === '').length; return 'Everyone who sees this notice can see the marks.' + (n ? ' ' + n + (n === 1 ? ' present student has' : ' present students have') + ' no marks yet.' : ''); } },
+  final: { get name() { return twoInOne() ? 'Final submission and end-term notice' : 'Final submission notice'; }, phase: 4, step: 'Final submission', get two() { return !!twoInOne(); }, get by() { return twoInOne() ? 'Last date of the final submission' : 'Last date to submit'; }, due: () => (D.final || {}).closes, head: () => 'Notice', body: (c, by) => c + ' students are hereby notified to submit the ' + finalWords() + ' on the website provided below on or before ' + by + '.' + (D.steps['External certificate'] ? ' The certificate from the organisation must also be uploaded as soon as it is received.' : '') + (twoInOne() ? '\n\nThe End-Term Examination of the internship will be held on ' + dmy($('papEnd').value) + '. Students must collect the internship certificate and hard bind the project report with it at least ' + D.bindDays + ' days before the examination. Only students who have completed all the required steps are eligible.\n\nLast date of final submission: ' + by + '\nDate of the End-Term Examination: ' + dmy($('papEnd').value) : '') + '\n\nURL:\n' + D.link, info: () => D.link ? '' : 'The website link is missing. Use the menu "Show website links" once.' },
+  end: { name: 'End-term notice', phase: 5, hide: () => twoInOne(), step: 'End term', by: 'End-term date', due: () => D.endDay, head: () => 'Notice', body: (c, by) => c + ' students are hereby notified that the End-Term Examination of the internship will be held on ' + by + '. The students listed below have completed all the required steps and are eligible for the examination.',
+    cols: [['Sl/No', '11mm'], ['Enrollment No.', '27mm'], ['Name of Student', '38mm'], ['Title of the Project', ''], ['Internal Guide', '44mm']], rows: () => D.students.filter(s => s.decision === 'Approved' && !s.stage).sort(byId).map((s, i) => [i + 1, s.id, s.name, s.title, upper(s.guide)]),
+    info: () => { const n = paperPeople().filter(s => s.stage).length; return 'The date is saved as the end-term date. ' + (n ? n + (n === 1 ? ' student is' : ' students are') + ' not ready yet and not in the list. See Reports for the reason.' : ''); } },
+  project: { name: 'Major project list', phase: 4, head: () => D.programme.code + ' MAJOR PROJECT ' + D.year + (D.programme.code === 'MCA' ? ' (2 Years)' : ''),
+    cols: [['Sl/No', '10mm'], ['Enrollment No.', '26mm'], ['Name of Student', '32mm'], ['Title of the Project', ''], ['Institute where it was carried out', '38mm'], ['Internal Guide', '34mm']], rows: () => paperPeople().map((s, i) => [i + 1, s.id, s.name, s.title, upper(s.company), upper(s.guide)]),
+    info: () => { const n = paperPeople().filter(s => !s.title).length; return n ? n + (n === 1 ? ' student has' : ' students have') + ' no project title yet.' : ''; } } };
+/** The phase that must start before this notice can be printed, or null. */
+const starter = p => D.phaseRule && D.phases.find(x => x.notice === p.name);
+const paperLock = k => { const p = PAPERS[k], s = starter(p); return D.phases.find(x => !x.on && (s ? x.n < s.n : x.n === p.phase)) || null; };
+function drawPapers() {
+  if (!D.me.lead && !D.printing) return; const k = $('papKind').value;
+  $('papKind').replaceChildren(...Object.keys(PAPERS).filter(x => !(PAPERS[x].hide && PAPERS[x].hide()) && (D.me.lead || x === 'lab' || x === 'marks') && (!PAPERS[x].step || D.steps[PAPERS[x].step])).sort((a, b) => PAPERS[a].phase - PAPERS[b].phase || !starter(PAPERS[a]) - !starter(PAPERS[b])).map(x => { const o = el('option', 'Phase ' + PAPERS[x].phase + ': ' + PAPERS[x].name), L = paperLock(x); o.value = x; o.disabled = !!L; if (L) o.textContent += ' (phase ' + L.n + ' has not started)'; return o; })); if (k && PAPERS[k] && [...$('papKind').options].some(o => o.value === k && !o.disabled)) $('papKind').value = k; else { const o = [...$('papKind').options].find(o => !o.disabled); if (!o) return; $('papKind').value = o.value; }
+  if (!$('papDay').value) { const t = new Date(); $('papDay').value = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
+  const kind = $('papKind').value, p = PAPERS[kind], labs = [...new Set(D.plan.map(x => x.lab))]; $('papByBox').hidden = !p.by; $('papEndBox').hidden = !p.two; $('papWebHint').textContent = kind === 'marks' ? 'Students see only the text. The list with the marks of all students is not shown there.' : p.rows ? 'Only signed-in students of ' + D.programme.code + ' see it, with the PDF.' : 'It is shown on the home page, and signed-in students can download the PDF.'; $('papByLabel').textContent = p.by || ''; $('papBodyBox').hidden = !p.body;
+  $('papExam').hidden = kind !== 'lab' || !D.me.coordinator || !labs.length; $('papNames').replaceChildren(...D.guides.map(g => { const o = el('option'); o.value = g; return o; }));
+  $('papLabs').replaceChildren(...labs.map((l, i) => { const d = el('div'), t = el('label', l), x = el('input'); x.id = 'papLab' + i; t.htmlFor = x.id; x.dataset.lab = l; x.maxLength = 500; x.setAttribute('list', 'papNames'); x.value = (D.labs.find(y => y.name === l) || {}).examiners || ''; d.append(t, x); return d; }));
+  const key = [D.year, D.programme.code, kind, D.reappearAll, D.endDay].join(), rows = p.rows ? p.rows() : null; if ($('papHead').dataset.key !== key) { $('papHead').dataset.key = key; $('papWeb').checked = true; $('papEnd').value = D.endDay || ''; $('papBy').value = p.due ? String(p.due() || '').slice(0, 10) : ''; paperText(); }
+  const s0 = starter(p); $('papInfo').textContent = (p.two ? 'The end-term date must be at least ' + D.bindDays + ' days after the last date, for the certificate and the hard binding. The list of students who may sit the exam is in Reports > Exam-ready list. ' : '') + (s0 ? s0.on ? 'Phase ' + s0.n + ' is active. ' + (kind === 'end' ? 'A new date changes the end-term date. ' : p.two ? 'New dates change the dates in the system. ' : 'A new date changes the last date on the student website. ') : 'Printing this notice starts phase ' + s0.n + (p.two ? ' and phase 5' : '') + (kind === 'end' ? '. ' : ' and opens the student form until the last date. ') : '') + (rows ? rows.length + (rows.length === 1 ? ' student in the list. ' : ' students in the list. ') : '') + (p.info ? p.info() : '') + (D.hodName ? '' : ' The name of the HoD is missing in the Staff tab.'); $('papPrint').disabled = !!rows && !rows.length;
+  $('papList').replaceChildren(...((D.papers || []).length ? D.papers.map(x => { const li = el('li'), w = el('div', '', 'row'); w.append(btn('Download', () => getFile('portalStaffPaperFile', x.id))); li.append(el('h3', x.name + ', ' + x.date), el('time', 'Kept on ' + x.on), w); return li; }) : [el('li', 'No copy yet.', 'soft')]));
+}
+function paperText() { const p = PAPERS[$('papKind').value], sem = D.programme.semester; $('papHead').value = p.head(); $('papBody').value = p.body ? p.body(D.programme.code + (sem ? ' ' + sem + ($('papKind').value === 'lab' ? ' Semester' : ' semester') : ''), dmy($('papBy').value), $('papBy').value) : ''; }
+$('papKind').onchange = drawPapers; $('papBy').onchange = $('papEnd').onchange = paperText;
+$('papExam').onsubmit = e => { e.preventDefault(); act('Examiners saved.', 'portalStaffExaminers', [...$('papLabs').querySelectorAll('input')].map(i => ({ lab: i.dataset.lab, examiners: i.value }))); };
+$('papPrint').onclick = async () => {
+  const kind = $('papKind').value, p = PAPERS[kind], page = el('section', '', 'paper'), sign = el('div', '', 'psign');
+  if (kind === 'lab' && D.me.coordinator && [...$('papLabs').querySelectorAll('input')].some(i => i.value.trim() !== ((D.labs.find(y => y.name === i.dataset.lab) || {}).examiners || ''))) return toast('Save the examiners first.', true);
+  sign.append(el('div', D.hodName || '…………………………'), el('div', 'Head, Dept. of Computer Sc. & IT'), el('div', 'Cotton University, Guwahati-1'));
+  page.append(letterhead(), el('p', 'Date: ' + dmy($('papDay').value), 'pdate'), el('h2', $('papHead').value)); if (p.body) page.append(el('p', $('papBody').value, 'ptext' + (p.center ? ' mid' : ''))); const qr = p.body && D.link && $('papBody').value.includes(D.link) ? linkQr() : ''; if (qr) { const q = el('div', '', 'pqr'), i = el('img'); i.src = qr; i.alt = 'QR code of the website'; q.append(i, 'Scan to open the website'); page.append(q); }
+  if (!p.rows) page.append(sign); else {
+    const t = el('table'), head = el('thead'), hr = el('tr'), body = el('tbody'), end = el('tbody', '', 'end'), rows = p.rows(); p.cols.forEach(([x, w]) => { const h = el('th', x); if (w) h.style.width = w; hr.append(h); }); head.append(hr);
+    rows.forEach((r, i) => { const tr = el('tr'); r.forEach((c, j) => tr.append(el('td', String(c === undefined ? '' : c), /^(Name|Institute|Title)/.test(p.cols[j][0]) ? 'left' : ''))); (i < rows.length - 2 ? body : end).append(tr); }); // the last two students and the signature stay together
+    const fr = el('tr'), fd = el('td', '', 'none'); fd.colSpan = p.cols.length; fd.append(sign); fr.append(fd); end.append(fr); t.append(head, body, end); page.append(t); }
+  const st = starter(p), day = $('papBy').value, web = (p.body ? $('papBody').value : p.name.replace(/ list$/, '') + ' ' + D.year + ': the list is published.').replace(/\s*URL:\s*\S+\s*/, '').replace(/on the website provided below/, 'on this website').replace(kind === 'marks' ? /is listed below/ : /is provided below/, kind === 'marks' ? 'is on the notice board of the department' : 'is in the PDF'), copy = { name: p.name, by: day, end: p.two ? $('papEnd').value : '', qr, web: $('papWeb').checked, webText: web, date: dmy($('papDay').value), head: $('papHead').value, body: p.body ? $('papBody').value : '', center: !!p.center, cols: p.rows ? p.cols.map(c => c[0]) : [], rows: p.rows ? p.rows().map(r => r.map(c => String(c === undefined ? '' : c))) : [] };
+  if ((st || kind === 'end') && !day) { $('papBy').focus(); return toast(kind === 'end' ? 'Choose the end-term date first.' : 'Choose the last date first.', true); }
+  if (p.two) { const gap = (new Date($('papEnd').value) - new Date(day)) / 864e5; if (!$('papEnd').value) { $('papEnd').focus(); return toast('Choose the end-term date first.', true); } if (gap < D.bindDays) { $('papEnd').focus(); return toast('The end-term date must be at least ' + D.bindDays + ' days after the last date, so that students can hard bind the report.', true); } }
+  $('sheets').replaceChildren(page);
+  if (st) { if (!st.on && !confirm('This starts phase ' + st.n + ' (' + st.name + ')' + (p.two ? ' and phase 5 (End term)' : '') + (kind === 'end' ? '' : ' and opens the student form until ' + dmy(day)) + '.\n\nPrint the notice?')) return; if (!await act(st.on ? 'The notice is kept in Drive.' : (p.two ? 'Phases 4 and 5 have started.' : 'Phase ' + st.n + ' has started.') + (copy.web ? ' The notice is on the student website.' : ''), 'portalStaffPaper', copy)) return; return printSheets('A4 portrait;margin:12mm 16mm'); } // first the phase, then the paper
+  printSheets('A4 portrait;margin:12mm 16mm'); act('A copy of the notice is kept in Drive.', 'portalStaffPaper', copy); };
+/** The same header on every printed document. The lines come from the setting "Document header". */
+function letterhead() { const h = el('div', '', 'lhead'); if (!$('logo').hidden) { const g = el('img'); g.src = $('logo').src; g.alt = ''; h.append(g); } D.header.forEach((t, i) => h.append(el('div', t, ['l1', 'l2'][i] || ''))); return h; }
+function printSheets(size) { document.body.classList.add('signing'); const land = el('style', '@page{size:' + (size || 'A4 landscape;margin:12mm') + '}'); land.id = 'land'; document.head.append(land); print(); }
+addEventListener('afterprint', () => { document.body.classList.remove('signing'); document.querySelectorAll('#land').forEach(x => x.remove()); });
+$('attAll').onclick = () => { if (confirm('Mark every student on this list who is not marked yet as present? Students with an absence request are left out.')) act('Attendance saved.', 'portalStaffAllPresent', $('term').value); };
+$('oSlot').onchange = () => { const n = !$('oSlot').value; $('oNew').hidden = !n; ['oLab', 'oDay', 'oStart', 'oMin'].forEach(i => $(i).required = n); };
+$('oneForm').onsubmit = e => { e.preventDefault(); act('Seat given and email sent.', 'portalStaffOneSeat', $('oStu').value, $('oSlot').value ? JSON.parse($('oSlot').value) : { lab: $('oLab').value, day: $('oDay').value, start: $('oStart').value, minutes: $('oMin').value }); };
+$('xMail').onclick = async () => { if (confirm('Email a reminder about the external certificate?') && await act('Reminders made.', 'portalStaffExternalRemind')) toast(D.sent + (D.sent === 1 ? ' reminder made.' : ' reminders made. See Emails.')); };
+$('zOnly').onchange = drawFinal;
+$('zMode').onchange = () => { const by = $('zMode').value === 'By date'; $('zDates').hidden = !by; $('zFrom').required = $('zTo').required = by; };
+$('zForm').onsubmit = e => { e.preventDefault(); act('Final submission setting saved.', 'portalStaffFinalWindow', $('zMode').value, $('zFrom').value, $('zTo').value); };
+$('zMail').onclick = async () => { if (confirm('Email a reminder to every student who still has to upload?') && await act('Reminders made.', 'portalStaffFinalRemind')) toast(D.sent + (D.sent === 1 ? ' reminder made.' : ' reminders made. See Emails.')); };
+$('sMode').onchange = () => { const by = $('sMode').value === 'By date'; $('sDates').hidden = !by; $('sFrom').required = $('sTo').required = by; };
+$('sForm').onsubmit = e => { e.preventDefault(); act('Synopsis setting saved.', 'portalStaffSynopsisWindow', $('sMode').value, $('sFrom').value, $('sTo').value); };
+$('sMail').onclick = async () => { if (confirm('Email a reminder to every pending student?') && await act('Reminders made.', 'portalStaffSynopsisRemind')) toast(D.sent + (D.sent === 1 ? ' reminder made.' : ' reminders made. See Emails.')); };
+
+function editNotice(n) { editing = n ? n.id : ''; $('nHead').textContent = n ? 'Edit notice' : 'New notice'; $('nSave').textContent = n ? 'Save changes' : 'Publish notice'; $('nNew').hidden = !n;
+  $('nTitle').value = n ? n.title : ''; $('nText').value = n ? n.text : ''; $('nLink').value = n ? n.link : ''; $('nUntil').value = n ? n.until : ''; $('nPin').checked = !!n && n.pinned; $('nFor').value = n ? n.programme : ''; if (n) $('nTitle').focus(); }
+$('nNew').onclick = () => editNotice(null);
+$('nForm').onsubmit = async e => { e.preventDefault(); const was = D.notices.find(n => n.id === editing);
+  if (await act(editing ? 'Notice saved.' : 'Notice published.', 'portalStaffNotice', { id: editing, title: $('nTitle').value, text: $('nText').value, link: $('nLink').value, until: $('nUntil').value, pinned: $('nPin').checked, programme: $('nFor').value, published: was ? was.published : true })) editNotice(null); };
+
+function addLab(l) { const r = el('div', '', 'labrow'), a = el('input'), b = el('input'); a.placeholder = 'Lab name'; a.setAttribute('aria-label', 'Lab name'); a.value = l.name || ''; b.type = 'number'; b.min = 1; b.max = 300; b.placeholder = 'Seats'; b.setAttribute('aria-label', 'Seats'); b.value = l.seats || '';
+  const x = btn('Remove', () => r.remove()); r.append(a, b, x); $('labRows').append(r); }
+$('labAdd').onclick = () => addLab({});
+function drawPlan(rows, head) { $('planBox').hidden = !rows.length; $('planHead').textContent = head;
+  table('plan', ['Session', 'Time', 'Lab', 'Seat', 'Enrollment no.', 'Name'], rows.map(r => [String(r.session), r.time, r.lab, String(r.seat), r.id, r.name]), ''); }
+$('pForm').onsubmit = async e => { e.preventDefault(); toast('Making the plan…');
+  planInput = { title: $('pTitle').value, date: $('pDate').value, start: $('pStart').value, minutes: $('pMin').value, gap: $('pGap').value, order: $('pOrder').value,
+    labs: [...$('labRows').children].map(r => ({ name: r.children[0].value, seats: r.children[1].value })) };
+  try { const p = await call('portalStaffLabPreview', token, planInput); $('pubTitle').value = p.notice.title; $('pubText').value = p.notice.text; $('pubForm').hidden = false; drawPlan(p.rows, 'Preview: ' + p.rows.length + ' students, not published yet'); toast(p.skipped.length ? 'Left out because the synopsis is not approved: ' + p.skipped.join(', ') + '. To include someone, choose Allow in the Synopsis section.' : 'Check the preview below, then publish.', !!p.skipped.length); }
+  catch (x) { $('pubForm').hidden = true; toast(errText(x), true); } };
+$('pForm').oninput = () => { if (!$('pubForm').hidden) { $('pubForm').hidden = true; drawPlan(D.plan, D.plan.length ? D.plan[0].event + ' on ' + D.plan[0].date + ' (published)' : ''); toast('The plan changed. Preview it again.'); } };
+$('pubForm').onsubmit = async e => { e.preventDefault(); const mail = $('pubMail').checked;
+  if (!confirm('Publish this plan and notice' + (mail ? ', and email the students' : '') + '?' + (D.plan.length ? ' It replaces the current plan.' : ''))) return;
+  const ok = await act('Plan and notice published.', 'portalStaffLabPublish', planInput, { title: $('pubTitle').value, text: $('pubText').value }, mail);
+  if (ok) { $('pubForm').hidden = true; $('pubMail').checked = false; draw(); } };
+
+function pickSigned(s) { const i = el('input'); i.type = 'file'; i.accept = '.pdf,.jpg,.jpeg,.png';
+  i.onchange = () => { const f = i.files[0]; if (!f) return; if (f.size > 5 * 1024 * 1024) return toast('The signed copy must be smaller than 5 MB.', true);
+    if (!confirm('Give "' + f.name + '" to ' + s.name + ' (' + s.id + ')?')) return; const r = new FileReader();
+    r.onload = () => act('Signed copy saved. ' + s.name + ' can download it now.', 'portalStaffSignedCertificate', s.certificate, f.name, r.result.split(',')[1] || ''); r.readAsDataURL(f); };
+  i.click(); }
+async function issue(list) {
+  if (!confirm('Generate ' + list.length + (list.length === 1 ? ' certificate?' : ' certificates?') + ' Check the names first.')) return;
+  let done = 0; const failed = []; document.querySelectorAll('#app button').forEach(b => b.disabled = true);
+  for (const s of list) { toast('Making certificate ' + (done + failed.length + 1) + ' of ' + list.length + '. Keep this page open.'); try { await call('portalStaffCertificate', token, s.id); done++; } catch (e) { failed.push(errText(e)); } }
+  try { D = await call('portalStaffHome', token); } catch (e) {}
+  document.querySelectorAll('#app button').forEach(b => b.disabled = false); draw(); toast(done + ' made.' + (failed.length ? ' Not made: ' + failed.join(' ') : ''), !!failed.length);
+}
+$('cDown').onclick = async () => { const list = D.students.filter(s => s.certificate && !s.signed && !s.certificateOld);
+  for (const [i, s] of list.entries()) { toast('Downloading ' + (i + 1) + ' of ' + list.length + '. Allow several downloads if the browser asks.'); try { download(await call('portalStaffCertificateFile', token, s.certificate, '')); } catch (e) { return toast(errText(e), true); } } toast(list.length + ' files downloaded.'); };
+$('cUp').onclick = () => pickFiles(true, async files => {
+  const jobs = [], skip = []; files.forEach(f => { const m = D.students.filter(x => f.name.toUpperCase().includes(x.id)), s = m.length === 1 && m[0].certificate && !m[0].certificateOld ? m[0] : null; if (!s || f.size > 5 * 1024 * 1024 || jobs.some(j => j.s === s)) skip.push(f.name); else jobs.push({ f, s }); });
+  if (!jobs.length) return toast('No file matched a student with a certificate. Not used: ' + skip.join(', '), true);
+  if (!confirm('Give these signed copies to the students?\n\n' + jobs.map(j => j.f.name + '  →  ' + j.s.name + (j.s.signed ? ' (replaces the earlier copy)' : '')).join('\n') + (skip.length ? '\n\nNot used: ' + skip.join(', ') : ''))) return;
+  let done = 0; const bad = []; document.querySelectorAll('#app button').forEach(b => b.disabled = true);
+  for (const j of jobs) { toast('Uploading ' + (done + bad.length + 1) + ' of ' + jobs.length + '. Keep this page open.'); try { D = await call('portalStaffSignedCertificate', token, j.s.certificate, j.f.name, await asData(j.f)); done++; } catch (e) { bad.push(j.f.name + ': ' + errText(e)); } }
+  document.querySelectorAll('#app button').forEach(b => b.disabled = false); draw(); toast(done + ' uploaded.' + (skip.length ? ' Not used: ' + skip.join(', ') + '.' : '') + (bad.length ? ' Failed: ' + bad.join(' ') : ''), !!(bad.length || skip.length)); });
+function reportRows() {
+  const v = $('rPick').value, all = D.students.filter(s => s.decision !== 'Rejected'), cert = s => s.signed ? 'Given' : s.certificate ? 'Being signed' : '', by = k => (a, b) => (a[k] || '~').localeCompare(b[k] || '~') || a.id.localeCompare(b.id);
+  if (v === 'ready') return { title: clear() + ' list', heads: ['Enrollment no.', 'Name', 'Internal guide', 'Mid-term marks', 'End-term marks', 'Certificate'], rows: all.filter(s => !s.stage).sort(by('id')).map(s => [s.id, s.name, s.guide, s.marks, s.endAttendance === 'Absent' ? 'Absent' : s.endMarks, cert(s)]) };
+  if (v === 'pending') return { title: 'Not ready yet', heads: ['Enrollment no.', 'Name', 'Internal guide', 'What is missing'], rows: all.filter(s => s.stage).sort(by('id')).map(s => [s.id, s.name, s.guide, s.stage]) };
+  if (v === 'guide') return { title: 'Guide-wise list', heads: ['Internal guide', 'Enrollment no.', 'Name', 'Organisation', 'Project title', 'Mid-term marks', 'End-term marks', 'Status'], rows: all.slice().sort(by('guide')).map(s => [s.guide || 'Not allotted', s.id, s.name, s.company, s.title, s.marks, s.endMarks, s.stage || clear()]) };
+  if (v === 'result') return { title: 'Result', heads: ['Enrollment no.', 'Name', 'Internal guide'].concat(D.steps['Mid-term'] ? 'Mid-term (' + D.maxMarks + ')' : [], 'End term (' + D.endMax + ')', 'Total (' + resultMax() + ')'), rows: results().map(x => [x.s.id, x.s.name, x.s.guide].concat(D.steps['Mid-term'] ? x.mid : [], x.end, x.total)) };
+  if (v === 'left') return { title: 'Students who left the internship', heads: ['Enrollment no.', 'Name', 'Organisation', 'Internal guide', 'Left on', 'Phase', 'Reason'], rows: (D.left || []).concat(all.filter(s => s.left)).sort(by('id')).map(s => [s.id, s.name, s.company, s.guide, s.left.on, s.left.phase, s.left.reason]) };
+  if (v === 'period') return { title: 'Internship period and type', heads: ['Enrollment no.', 'Name', 'Organisation', 'Type', 'Starts', 'Ends'], rows: all.filter(s => s.decision === 'Approved').sort(by('id')).map(s => [s.id, s.name, s.company, s.type, s.period.from, s.period.to]) };
+  const I = s => s.info || {};
+  if (v === 'info') return { title: 'Gender and category list', heads: ['Enrollment no.', 'Name', 'Gender', 'Category', 'Repeating'], rows: all.sort(by('id')).map(s => [s.id, s.name, I(s).gender || 'Not given', I(s).category || 'Not given', I(s).backlog || 'Not given']) };
+  if (v === 'backlog') return { title: 'Repeat (backlog) students', heads: ['Enrollment no.', 'Name', 'Internal guide', 'Status'], rows: all.filter(s => I(s).backlog === 'Yes').sort(by('id')).map(s => [s.id, s.name, s.guide, s.stage || clear()]) };
+  if (v === 'count') { // choices from Settings, plus any older value still in use
+    const list = (k, base) => [...new Set(base.concat(all.map(s => I(s)[k]).filter(Boolean)))], gs = list('gender', D.info.genders).concat(all.some(s => !I(s).gender) ? '' : []), cs = list('category', D.info.categories).concat(all.some(s => !I(s).category) ? '' : []);
+    const n = (c, g) => all.filter(s => (c === null || (I(s).category || '') === c) && (g === null || (I(s).gender || '') === g)).length, m = n(null, 'Male'), f = n(null, 'Female'), d = (a, b) => b ? d(b, a % b) : a, k = d(m, f) || 1;
+    return { title: 'Male, female and category count', heads: ['Category'].concat(gs.map(g => g || 'Not given'), 'Total'), rows: cs.map(c => [c || 'Not given'].concat(gs.map(g => n(c, g)), n(c, null))).concat([['Total'].concat(gs.map(g => n(null, g)), all.length)]),
+      note: 'Male ' + m + ', female ' + f + '. Ratio of male to female ' + (m || f ? m / k + ' : ' + f / k + ' (' + Math.round(100 * m / (m + f)) + '% male, ' + Math.round(100 * f / (m + f)) + '% female)' : 'not known yet') + '. Repeating the internship (backlog): ' + all.filter(s => I(s).backlog === 'Yes').length + '. Total students: ' + all.length + ', without rejected students and students who left.' }; }
+  return { title: 'Company-wise list', heads: ['Organisation', 'Enrollment no.', 'Name', 'Domain', 'Type', 'Internal guide'], rows: all.slice().sort(by('company')).map(s => [s.company, s.id, s.name, s.domain, s.type, s.guide]) };
+}
+function drawReport() { const r = reportRows(), n = D.students.filter(s => s.decision !== 'Rejected').length;
+  $('rText').textContent = r.note || ($('rPick').value === 'left' ? r.rows.length + (r.rows.length === 1 ? ' student. ' : ' students. ') : r.rows.length + ' of ' + n + ' students. ') + ($('rPick').value === 'ready' ? 'Ready means that every step is finished, including the guide\'s approval and the external certificate.' : ''); table('rep', r.heads, r.rows.map(x => x.map(String)), 'No students in this list.'); }
+$('rPick').onchange = drawReport;
+$('rPrint').onclick = () => { const r = reportRows(), page = el('section', '', 'sheet'), t = el('table'), h = el('thead'), b = el('tbody'), hr = el('tr'); hr.append(...['Sl.'].concat(r.heads).map(x => el('th', x))); h.append(hr);
+  r.rows.forEach((x, i) => { const tr = el('tr'); tr.append(...[i + 1].concat(x).map(c => el('td', String(c)))); b.append(tr); }); t.append(h, b); page.append(letterhead(), el('h3', r.title + ', ' + D.programme.code + ' internship ' + D.year + (r.note ? '' : ' (' + r.rows.length + ' students)')), t); if (r.note) page.append(el('p', r.note)); $('sheets').replaceChildren(page); printSheets(); };
+let MAIL = null;
+/** The counter beside the menu. The Emails page has the details. */
+function drawMail() {
+  const m = D.mail; $('mailBox').hidden = !m; if (!m) return;
+  $('mailBox').replaceChildren(el('b', 'Emails today'), el('span', m.sent + ' sent'), el('span', m.left ? m.left.toLocaleString('en-IN') + ' left' : 'Limit reached', m.left ? '' : 'badtext'), ...(m.waiting ? [el('span', m.waiting + ' waiting')] : []), ...(m.failed + m.check ? [el('span', (m.failed + m.check) + ' to check', 'badtext')] : []));
+  $('mCounts').replaceChildren(...[[m.sent, 'Sent today'], [m.left, 'Can still go today'], [m.waiting, 'Waiting'], [m.failed + m.check, 'To check']].map(x => { const d = el('div'); d.append(el('strong', x[0].toLocaleString('en-IN')), el('span', x[1])); return d; }));
+  $('mText').textContent = (m.codes ? m.codes + (m.codes === 1 ? ' of the emails sent today was a sign-in code. ' : ' of the emails sent today were sign-in codes. ') : '') + 'Another ' + m.kept + ' are always kept for sign-in codes. ' + (m.left ? 'Waiting emails go by themselves.' : "Google's daily limit is reached. Waiting emails go by themselves when Google allows more, usually the next day.");
+  $('mAll').disabled = !(m.waiting + m.failed) || !m.left;
+  if (!MAIL) return table('mails', ['Email', 'Status', ''], [], 'Loading…');
+  $('mGroup').value = MAIL.group;
+  table('mails', ['Email', 'Status', ''], MAIL.emails.map(x => { const w = el('div', '', 'row'), done = /^(Sent|Cancelled)$/.test(x.status), unsure = x.status === 'Check'; w.style.margin = 0;
+    if (!done && x.status !== 'Sending') {
+      if (unsure) w.append(btn('It arrived', () => mailAct('Marked as sent.', 'portalStaffMailAction', 'sent', x.id)));
+      w.append(btn(unsure || x.status === 'Failed' ? 'Send again' : 'Send now', () => (!unsure || confirm('The person may get this email twice. Send it again?')) && mailAct('Done.', 'portalStaffMailAction', 'send', x.id)));
+      w.append(btn('Correct address', () => { const a = prompt('Correct address for this email only. Also correct it in the Guides tab, or in the student\'s record.', x.to); if (a) mailAct('Done.', 'portalStaffMailAction', 'address', x.id, a.trim()); }));
+      w.append(btn('Cancel', () => confirm('Do not send this email?') && mailAct('Email cancelled.', 'portalStaffMailAction', 'cancel', x.id)));
+    }
+    return [cell(x.subject, 'To ' + x.to + (x.test ? '. Test mode: goes to the coordinator' : '')), [el('span', unsure ? 'Not clear' : x.status, 'tag' + (x.status === 'Waiting' ? ' wait' : x.status === 'Failed' || unsure ? ' no' : '')), el('small', [x.on, x.note, x.tries && !done ? x.tries + (x.tries === 1 ? ' try' : ' tries') : ''].filter(Boolean).join('. '))], w]; }), 'No emails in the last 30 days.');
+  const K = MAIL.calendar; $('kMode').value = K.on ? 'On' : 'Off'; $('kNow').hidden = !K.on;
+  $('kText').textContent = !K.on ? 'Off. No reminder is sent to Google Calendar.' : K.problem ? 'The last update failed: ' + K.problem + ' The system tries again within 10 minutes.' : K.waiting ? 'Some dates have changed. They go to the calendar within 10 minutes.' : 'Up to date. Last update: ' + (K.last || 'not yet') + '.';
+  table('kDates', ['Date', 'When', 'Guests'], K.dates.map(x => [x.title.charAt(0).toUpperCase() + x.title.slice(1), x.when, x.guests < 0 ? (K.on ? 'Waiting' : 'Not in the calendar') : String(x.guests)]), 'No coming dates. Set the closing dates, the lab plan or the end-term date first.');
+  table('people', ['Person', 'Devices', 'Last used', ''], MAIL.people.map(p => [cell(p.who, p.kind), p.devices, p.last, btn('Sign out everywhere', () => confirm('Sign out ' + p.who + ' on every device?') && mailAct('Signed out.', 'portalStaffForgetPerson', p.kind, p.who))]), 'No device is remembered.');
+}
+function takeMail(r) { MAIL = r; if (D) { D.mail = r.mail; drawMail(); drawNav(); drawTodo(); } }
+async function loadMail() { try { takeMail(await call('portalStaffMail', token)); } catch (e) { if (view === 'emails') toast(errText(e), true); } }
+async function mailAct(done, name, ...args) {
+  toast('Please wait…'); document.querySelectorAll('#v-emails button, #v-emails select').forEach(b => b.disabled = true);
+  try { takeMail(await call(name, token, ...args)); toast(done); } catch (e) { toast(errText(e), true); }
+  document.querySelectorAll('#v-emails button, #v-emails select').forEach(b => b.disabled = false); if (D) drawMail();
+}
+$('mailBox').onclick = () => { show('emails'); scrollTo(0, 0); };
+$('mReload').onclick = async () => { toast('Please wait…'); await loadMail(); toast(''); };
+$('mAll').onclick = () => confirm('Send all waiting and failed emails now?') && mailAct('Done.', 'portalStaffMailAction', 'send', '');
+$('kMode').onchange = () => { const v = $('kMode').value; if (confirm(v === 'On' ? 'Put the coming dates in Google Calendar and add students, guides, coordinators and the HoD as guests?' : 'Remove all coming dates from Google Calendar?')) mailAct('Google Calendar is ' + v.toLowerCase() + '.', 'portalStaffCalendar', v); else drawMail(); };
+$('kNow').onclick = () => mailAct('Calendar updated.', 'portalStaffCalendar', 'Now');
+$('mGroup').onchange = () => mailAct('Saved.', 'portalStaffMailGroup', $('mGroup').value);
+
+$('rCsv').onclick = () => { const r = reportRows(), q = c => '"' + String(c).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"', text = '\ufeff' + [r.heads].concat(r.rows, r.note ? [[r.note]] : []).map(x => x.map(q).join(',')).join('\r\n'), a = el('a'), u = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+  a.href = u; a.download = D.programme.code + ' ' + r.title + ' ' + D.year + '.csv'; a.target = '_self'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+$('cAll').onclick = () => issue(D.students.filter(canIssue));
+
+$('gMode').onchange = () => { const by = $('gMode').value === 'By date'; $('gDates').hidden = !by; $('gFrom').required = $('gTo').required = by; };
+$('regForm').onsubmit = e => { e.preventDefault(); act('Registration setting saved.', 'portalStaffRegistration', $('gMode').value, $('gFrom').value, $('gTo').value); };
+
+const loginSay = (t, bad) => { $('lMsg').textContent = t; $('lMsg').className = 'msg' + (bad ? ' bad' : ''); };
+function signedOut(t) { keep(''); D = MAIL = null; $('app').hidden = true; $('out').hidden = true; $('login').hidden = false; $('l1').hidden = false; $('l2').hidden = true; $('title').textContent = 'Internship Management System'; $('dept').textContent = ''; $('lead').textContent = 'For teachers. Manage registration, notices, labs and certificates.'; loginSay(t || ''); }
+async function login(form, work) { const b = form.querySelector('.btn'); b.disabled = true; loginSay('Please wait…'); try { await work(); } catch (e) { loginSay(errText(e), true); } b.disabled = false; }
+$('l1').onsubmit = e => { e.preventDefault(); login(e.target, async () => { await call('portalStaffCode', $('lMail').value); loginSay(''); $('l1').hidden = true; $('l2').hidden = false; $('lCode').value = ''; $('lCode').focus(); }); };
+$('l2').onsubmit = e => { e.preventDefault(); login(e.target, async () => { const r = await call('portalStaffVerify', $('lMail').value, $('lCode').value, $('lKeep').checked, deviceName()); if (!r.ok) return loginSay(r.message, true); keep(r.token); if (r.device) keepDevice(r.device); $('lKeep').checked = false; D = await call('portalStaffHome', token); loginSay(''); view = 'todo'; draw(); show('todo'); }); };
+$('lBack').onclick = () => signedOut();
+$('out').onclick = async () => { const t = token, k = device; keepDevice(''); signedOut(); try { await call('portalStaffSignOut', t, k); } catch (e) {} };
+$('outAll').onclick = async () => { if (!confirm('Sign out on every phone and computer? You will need a new code next time.')) return; try { await call('portalStaffForgetAll', token); } catch (e) { return toast(errText(e), true); } keepDevice(''); signedOut('You are signed out on all your devices.'); };
+(async () => {
+  if (!token && !device) return;
+  try {
+    if (!token) { loginSay('Please wait…'); const r = await call('portalStaffRemembered', device); if (!r.ok) { keepDevice(''); return signedOut(); } keep(r.token); }
+    D = await call('portalStaffHome', token); loginSay(''); draw(); show('todo');
+  } catch (e) { signedOut(); }
+})();
+</script>
+</body>
+</html>
