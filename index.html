@@ -358,13 +358,18 @@ let shortForm = true; // with the department letter, only the student's own deta
 $('rProg').onchange = () => { const x = home && home.programmes.find(q => q.code === $('rProg').value); $('rEnr').placeholder = x ? x.example : ''; const later = !!(x && x.steps['Department letter']); $('fFileBox').hidden = $('fExtBox').hidden = $('fTypeBox').hidden = $('fDatesBox').hidden = later; $('fFile').required = $('fExt').required = $('fType').required = $('fFrom').required = $('fTo').required = !later; $('fOwnBox').hidden = !later; ['fCgpa', 'fPhone'].forEach(i => $(i).required = later); shortForm = later; $('fCgpaLabel').textContent = 'CGPA up to ' + (x ? x.cgpaSem : '') + ' semester'; };
 
 async function loadHome() {
-  drawRiver('riverHome', STOPS.map(() => ''));
+  drawRiver('riverHome', STOPS.map(() => '')); let old = '';
+  try { old = localStorage.getItem('home') || ''; if (old) drawHome(JSON.parse(old)); } catch (e) { old = ''; } // the last public page at once, then the new one
   try {
-    const h = home = await call('portalHome');
-    $('dept').textContent = h.department; if (h.logo) { const g = $('logo'); g.onload = () => g.hidden = false; g.onerror = () => g.hidden = true; g.src = h.logo; }
-    showHome(h);
-    fillList('datesCard', 'dates', h.dates); showNotices('notes', h.notices); if (h.staffUrl) { $('staffLink').href = h.staffUrl; $('staffLink').hidden = false; } fillList('contactCard', 'contact', h.contact);
+    const h = await call('portalHome'), now = JSON.stringify(h); try { localStorage.setItem('home', now); } catch (e) {}
+    if (now !== old) drawHome(h);
   } catch (e) { $('regText').textContent = /config\.js/.test(errText(e)) ? errText(e) : 'This could not be loaded. Refresh the page to try again.'; }
+}
+function drawHome(h) {
+    home = h;
+    $('dept').textContent = h.department; if (h.logo) { const g = $('logo'); g.onload = () => g.hidden = false; g.onerror = () => g.hidden = true; g.src = h.logo; }
+    if (!document.body.dataset.in && $('reg').hidden) showHome(h); // not while somebody is signed in or registering
+    fillList('datesCard', 'dates', h.dates); showNotices('notes', h.notices); if (h.staffUrl) { $('staffLink').href = h.staffUrl; $('staffLink').hidden = false; } fillList('contactCard', 'contact', h.contact);
 }
 
 /** The stops of phase 1, for the home page. */
@@ -378,7 +383,7 @@ function step(title, text, state, link) {
 }
 
 function showStudent(s) {
-  current = s;
+  current = s; if (s.sendMail) { s.sendMail = false; ask('portalMailRun').catch(() => {}); } // the student does not wait for the email
   document.body.dataset.in = 1; $('home').hidden = $('reg').hidden = true; $('mine').hidden = false; $('out').hidden = false;
   $('title').textContent = s.name; $('sys').hidden = false; $('lead').textContent = s.enrollment + (s.company ? ', ' + s.company : '');
   const ok = s.decision === 'Approved', no = s.decision === 'Rejected', g = s.guide, y = s.synopsis, z = s.final, ab = s.absence, st = s.steps, cur = phaseNow(s), seen = n => s.past || s.phases.some(p => p.n === n && (p.done || (p === cur && p.on)));
